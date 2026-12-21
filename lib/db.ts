@@ -1,39 +1,20 @@
-import "server-only"; // 서버 전용 선언, 안전장치
-import postgres from "postgres"; // postgresql 연결
-import { readFileSync } from "fs"; // 인증서 파일 읽기
+import "server-only";
+import { Pool, types } from "pg";
+import { readFileSync } from "node:fs";
 
-// 접속주소 비밀번호 꺼내기
-const databaseUrl = process.env.DATABASE_URL;
+// numeric(1700)·bigint(20)는 pg가 문자열로 주므로 number로 바꿉니다(우리 값은 모두 2^53 이하).
+types.setTypeParser(1700, (value) => Number(value));
+types.setTypeParser(20, (value) => Number(value));
 
-// 환경변수 누락검사, 값이 없으면 에러
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL이 없습니다. .env.local을 확인하세요.");
-}
+const connectionString = process.env.DATABASE_URL;
+const caPath = process.env.DATABASE_SSL_CERT_PATH;
 
-const certPath = process.env.DATABASE_SSL_CERT_PATH;
-if (!certPath) {
-  throw new Error(
-    "DATABASE_SSL_CERT_PATH가 없습니다. .env.local을 확인하세요.",
-  );
-}
+// Pool은 DB 연결을 재사용할 수 있는 객체
+export const pool = new Pool({
+  connectionString,
+  ssl: { rejectUnauthorized: true, ca: readFileSync(caPath!, "utf-8") },
+  max: 5,
+  connectionTimeoutMillis: 10000,
+});
 
-// 인증서 파일 읽어서 ssl 설정에 넣기
-const ca = readFileSync(certPath, "utf8");
-
-const globalForDb = globalThis as unknown as {
-  sql?: ReturnType<typeof postgres>;
-};
-
-const sql =
-  globalForDb.sql ??
-  postgres(databaseUrl, {
-    ssl: { ca, rejectUnauthorized: true }, // ssl 연결
-    max: 5, //동시에 연결 최대 5개 설정 (기본10개)
-    connect_timeout: 10, // 연결에 10초 넘게 걸리면 실패
-  });
-
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.sql = sql;
-}
-
-export { sql };
+pool.on("error", (error) => console.error("DB Pool 오류: ", error.message));
