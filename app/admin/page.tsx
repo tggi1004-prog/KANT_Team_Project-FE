@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { CategorySalesCard, CategorySalesCardSkeleton } from "@/components/admin/CategorySalesCard";
 import { DailyTrendCard, DailyTrendCardSkeleton } from "@/components/admin/DailyTrendCard";
 import { PeriodFilter } from "@/components/admin/PeriodFilter";
+import { RecentOrdersCard, RecentOrdersCardSkeleton } from "@/components/admin/RecentOrdersCard";
 import { SummaryCards, SummaryCardsSkeleton } from "@/components/admin/SummaryCards";
 import { TopProductsCard, TopProductsCardSkeleton } from "@/components/admin/TopProductsCard";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -44,7 +45,8 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/admin">, "searchPara
         <TopProductsCard range={range} />
       </div>
 
-      {/* TODO: 최근 주문 5건 - 전체 보기는 주문 관리 페이지로 */}
+      {/* 최근 주문 5건 */}
+      <RecentOrdersCard range={range} />
     </>
   );
 }
@@ -59,6 +61,7 @@ function DashboardSkeleton() {
         <CategorySalesCardSkeleton />
         <TopProductsCardSkeleton />
       </div>
+      <RecentOrdersCardSkeleton />
     </>
   );
 }
