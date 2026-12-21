@@ -1,4 +1,15 @@
-export default function AdminDashboardPage() {
+import { Suspense } from "react";
+import { PeriodFilter } from "@/components/admin/PeriodFilter";
+import {
+  SummaryCards,
+  SummaryCardsSkeleton,
+} from "@/components/admin/SummaryCards";
+import { Skeleton } from "@/components/ui/skeleton";
+import { resolveDashboardRange } from "@/lib/admin/range";
+
+export default function AdminDashboardPage({
+  searchParams,
+}: PageProps<"/admin">) {
   return (
     <div className="flex flex-col gap-6 p-4 md:p-6">
       <div className="flex flex-col gap-1">
@@ -6,11 +17,27 @@ export default function AdminDashboardPage() {
         <p className="text-sm text-muted-foreground">
           기간을 바꾸면 요약 카드와 차트가 함께 바뀌어요
         </p>
-
-        {/* TODO: 기간 선택: 오늘 / 최근 7일 / 최근 30일 + 날짜 범위 (URL ?range= 또는 ?from=&to=) */}
       </div>
 
-      {/* TODO: 요약 카드: 전체 회원 수, 상품 수, 기간별 주문 수, 매출 합계 */}
+      <Suspense fallback={<DashboardSkeleton />}>
+        <Dashboard searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function Dashboard({
+  searchParams,
+}: Pick<PageProps<"/admin">, "searchParams">) {
+  const range = await resolveDashboardRange(await searchParams);
+
+  return (
+    <>
+      {/* 기간 선택: 오늘 / 최근 7일 / 최근 30일 + 날짜 범위 (URL ?range= 또는 ?from=&to=) */}
+      <PeriodFilter preset={range.preset} from={range.from} to={range.to} />
+
+      {/* 요약 카드: 전체 회원 수, 상품 수, 기간 주문 수, 매출 합계 */}
+      <SummaryCards range={range} />
 
       {/* TODO: 일별 주문 수(선)·매출 추이(막대) 차트 */}
 
@@ -19,6 +46,15 @@ export default function AdminDashboardPage() {
       {/* TODO: 인기 상품 TOP 5(가로 막대) 차트 */}
 
       {/* TODO: 최근 주문 5건 - 전체 보기는 주문 관리 페이지로 */}
-    </div>
+    </>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <>
+      <Skeleton className="h-8 w-full max-w-md" />
+      <SummaryCardsSkeleton />
+    </>
   );
 }
