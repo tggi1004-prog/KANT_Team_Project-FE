@@ -1,4 +1,8 @@
 import { Suspense } from "react";
+import {
+  DailyTrendCard,
+  DailyTrendCardSkeleton,
+} from "@/components/admin/DailyTrendCard";
 import { PeriodFilter } from "@/components/admin/PeriodFilter";
 import {
   SummaryCards,
@@ -39,7 +43,8 @@ async function Dashboard({
       {/* 요약 카드: 전체 회원 수, 상품 수, 기간 주문 수, 매출 합계 */}
       <SummaryCards range={range} />
 
-      {/* TODO: 일별 주문 수(선)·매출 추이(막대) 차트 */}
+      {/* 일별 주문 수(선)·매출 추이(막대) 차트 */}
+      <DailyTrendCard range={range} />
 
       {/* TODO: 카테고리별 판매 비율(도넛) 차트 */}
 
@@ -55,6 +60,7 @@ function DashboardSkeleton() {
     <>
       <Skeleton className="h-8 w-full max-w-md" />
       <SummaryCardsSkeleton />
+      <DailyTrendCardSkeleton />
     </>
   );
 }
