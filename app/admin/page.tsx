@@ -1,19 +1,13 @@
 import { Suspense } from "react";
-import {
-  DailyTrendCard,
-  DailyTrendCardSkeleton,
-} from "@/components/admin/DailyTrendCard";
+import { CategorySalesCard, CategorySalesCardSkeleton } from "@/components/admin/CategorySalesCard";
+import { DailyTrendCard, DailyTrendCardSkeleton } from "@/components/admin/DailyTrendCard";
 import { PeriodFilter } from "@/components/admin/PeriodFilter";
-import {
-  SummaryCards,
-  SummaryCardsSkeleton,
-} from "@/components/admin/SummaryCards";
+import { SummaryCards, SummaryCardsSkeleton } from "@/components/admin/SummaryCards";
+import { TopProductsCard, TopProductsCardSkeleton } from "@/components/admin/TopProductsCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { resolveDashboardRange } from "@/lib/admin/range";
 
-export default function AdminDashboardPage({
-  searchParams,
-}: PageProps<"/admin">) {
+export default function AdminDashboardPage({ searchParams }: PageProps<"/admin">) {
   return (
     <div className="flex flex-col gap-6 p-4 md:p-6">
       <div className="flex flex-col gap-1">
@@ -30,9 +24,7 @@ export default function AdminDashboardPage({
   );
 }
 
-async function Dashboard({
-  searchParams,
-}: Pick<PageProps<"/admin">, "searchParams">) {
+async function Dashboard({ searchParams }: Pick<PageProps<"/admin">, "searchParams">) {
   const range = await resolveDashboardRange(await searchParams);
 
   return (
@@ -46,9 +38,11 @@ async function Dashboard({
       {/* 일별 주문 수(선)·매출 추이(막대) 차트 */}
       <DailyTrendCard range={range} />
 
-      {/* TODO: 카테고리별 판매 비율(도넛) 차트 */}
-
-      {/* TODO: 인기 상품 TOP 5(가로 막대) 차트 */}
+      {/* 카테고리별 판매 비율(도넛) · 인기 상품 TOP 5(가로 막대) 차트 */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <CategorySalesCard range={range} />
+        <TopProductsCard range={range} />
+      </div>
 
       {/* TODO: 최근 주문 5건 - 전체 보기는 주문 관리 페이지로 */}
     </>
@@ -61,6 +55,10 @@ function DashboardSkeleton() {
       <Skeleton className="h-8 w-full max-w-md" />
       <SummaryCardsSkeleton />
       <DailyTrendCardSkeleton />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <CategorySalesCardSkeleton />
+        <TopProductsCardSkeleton />
+      </div>
     </>
   );
 }

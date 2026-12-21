@@ -25,6 +25,14 @@
   --chart-4: #a9c4ac;
   --chart-5: #d3e2d4;
 
+  /* 범주형 차트 색(카테고리 도넛) */
+  --chart-cat-1: #3d7a50;
+  --chart-cat-2: #b04a3c;
+  --chart-cat-3: #9c7a2e;
+  --chart-cat-4: #3f6fa8;
+  --chart-cat-5: #7a5c8f;
+  --chart-cat-other: #8a847d;
+
   --sidebar: #ffffff;
   --sidebar-foreground: #1c1917;
   --sidebar-accent: #f5f5f4;
