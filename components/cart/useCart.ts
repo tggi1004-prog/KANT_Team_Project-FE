@@ -33,6 +33,22 @@ export function useCart() {
   function removeFromCart(id: ProductRow["id"]) {
     setCarts(carts.filter((cartitem) => id !== cartitem.id));
   }
+
+  function changeQuantity(id: ProductRow["id"], amount: number) {
+    setCarts(
+      carts.map((cartitem) => {
+        if (id === cartitem.id)
+          return {
+            ...cartitem,
+            quantity: Math.max(1, cartitem.quantity + amount),
+          };
+        else {
+          return cartitem;
+        }
+      }),
+    );
+  }
+
   // 상태값과 조작 함수들을 밖으로 내보냄
-  return { carts, addToCart, removeFromCart };
+  return { carts, addToCart, removeFromCart, changeQuantity };
 }
