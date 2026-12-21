@@ -1,26 +1,106 @@
 @import "tailwindcss";
 
+@source inline("font-title");
+
+/*
+ * 크리스마스 테마 (라이트 전용)
+ * 색은 public/images 일러스트에서 추출한 톤을 기준으로 함.
+ * 토큰 이름은 shadcn/ui 호환.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 0.75rem;
+
+  /* 바탕: 크림 / 본문: 짙은 올리브 블랙 */
+  --background: #fbf3e6;
+  --foreground: #2b2a1c;
+
+  --card: #fffaf0;
+  --card-foreground: #2b2a1c;
+  --popover: #fffaf0;
+  --popover-foreground: #2b2a1c;
+
+  /* primary = 크리스마스 초록 */
+  --primary: #2f5233;
+  --primary-foreground: #fffaf0;
+
+  /* secondary = 크리스마스 빨강 */
+  --secondary: #a02323;
+  --secondary-foreground: #fffaf0;
+
+  --muted: #f1e6d2;
+  --muted-foreground: #66583f;
+
+  /* accent = 에셋의 금색/샌드 톤 */
+  --accent: #ecd9ab;
+  --accent-foreground: #3b2f12;
+
+  /* 품절·삭제 등 경고: secondary 빨강보다 어두운 와인색 */
+  --destructive: #7a1212;
+  --destructive-foreground: #fffaf0;
+
+  --border: #e2d1b4;
+  --input: #d9c6a6;
+  --ring: #3f6b45;
+
+  --chart-1: #2f5233;
+  --chart-2: #a02323;
+  --chart-3: #d9a441;
+  --chart-4: #8a6a4f;
+  --chart-5: #7c9a72;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans:
+    var(--font-pretendard), "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans KR", system-ui, sans-serif;
+  --font-title: var(--font-gmarket-sans), var(--font-pretendard), sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--border);
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    letter-spacing: -0.02em;
+    @apply font-sans;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
