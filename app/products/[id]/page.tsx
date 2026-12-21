@@ -26,8 +26,8 @@ export default async function ProductTestPage({ params }: Props) {
         </li>
         <li>판매 상태: {product.sale_status}</li>
         <li>
-          크기(가로×깊이×높이): {product.width_cm ?? "-"} × {product.depth_cm ?? "-"} ×{" "}
-          {product.height_cm ?? "-"} cm
+          크기(가로×깊이×높이): {product.width_cm ?? "-"} ×{" "}
+          {product.depth_cm ?? "-"} × {product.height_cm ?? "-"} cm
         </li>
       </ul>
     </main>
