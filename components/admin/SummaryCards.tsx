@@ -1,12 +1,6 @@
 import "server-only";
 import { Suspense, type ReactNode } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatNumber, formatShortDate } from "@/lib/format";
 import type { DashboardRange } from "@/lib/admin/range";
@@ -18,7 +12,7 @@ import {
   getRevenueTotal,
 } from "@/lib/admin/summary";
 
-const GRID = "grid gap-4 sm:grid-cols-2 lg:grid-cols-4";
+const GRID = "grid gap-2 min-[320px]:grid-cols-2 sm:gap-4 lg:grid-cols-4";
 
 /** 카드 제목. 데이터 조회와 무관해서 로딩 중에도 같은 제목을 보여줌 */
 const TITLES = {
@@ -52,11 +46,7 @@ const PREVIOUS_PERIOD_LABEL = {
   custom: ["직전 같은 기간보다", "직전 같은 기간과"],
 } as const;
 
-function compareWithPrevious(
-  range: DashboardRange,
-  current: number,
-  previous: number,
-) {
+function compareWithPrevious(range: DashboardRange, current: number, previous: number) {
   const [than, sameAs] = PREVIOUS_PERIOD_LABEL[range.preset];
   const diff = current - previous;
   if (diff === 0) return `${sameAs} 같음`;
@@ -74,34 +64,34 @@ function SummaryCard({
   sub?: ReactNode;
 }) {
   return (
-    <Card size="default">
-      <CardHeader>
-        <CardDescription>{title}</CardDescription>
-        <CardTitle className="text-2xl font-bold tabular-nums">
+    <Card size="default" className="max-sm:gap-1.5 max-sm:[--card-spacing:--spacing(3)]">
+      <CardHeader className="max-sm:gap-0.5">
+        <CardDescription className="max-sm:wrap-anywhere max-sm:text-xs">{title}</CardDescription>
+        <CardTitle className="wrap-anywhere text-lg font-bold tabular-nums sm:text-2xl">
           {value}
         </CardTitle>
       </CardHeader>
 
       {sub && (
-        <CardContent className="text-xs text-muted-foreground">{sub}</CardContent>
+        <CardContent className="wrap-anywhere text-xs text-muted-foreground max-sm:min-h-8">
+          {sub}
+        </CardContent>
       )}
     </Card>
   );
 }
 
 // ---- 로딩·오류 자리 ----
-// 값(text-2xl) 한 줄은 2rem(h-8), 보조 문구(text-xs) 한 줄은 1rem(h-4) 높이.
-// 스켈레톤 막대도 같은 높이를 차지해서 로딩이 끝날 때 카드 크기가 변하지 않음.
+// 로딩 전후 카드 높이가 같도록 CardTitle의 줄 높이에 맞춘다.
 
 function ValueSkeleton() {
   return (
-    <span className="flex h-8 items-center">
-      <Skeleton className="h-7 w-28" />
+    <span className="flex h-7 items-center sm:h-8">
+      <Skeleton className="h-5 w-28 max-w-full sm:h-7" />
     </span>
   );
 }
 
-/** 보조 문구는 카드 4장 모두 한 줄이라 스켈레톤도 한 줄 */
 function SubSkeleton() {
   return (
     <span className="flex h-4 items-center">
@@ -113,10 +103,7 @@ function SubSkeleton() {
 /** 값 자리에만 오류 문구를 보여주고 카드 껍데기·제목은 유지함 */
 function ValueError() {
   return (
-    <span
-      role="alert"
-      className="block text-sm font-normal text-muted-foreground"
-    >
+    <span role="alert" className="block text-sm font-normal text-muted-foreground">
       숫자를 불러오지 못했어요. 잠시 후 새로고침해 주세요.
     </span>
   );
@@ -265,38 +252,22 @@ export function SummaryCards({ range }: { range: DashboardRange }) {
   );
 }
 
-/**
- * 첫 진입 때 검색 파라미터를 읽기 전 보여줄 요약 카드 로딩 화면.
- * 값·보조 문구 자리는 SummaryCards의 fallback과 같은 막대 스켈레톤.
- * 기간을 아직 몰라서 주문 수 제목도 스켈레톤으로 둠. 보조 문구는 실제 카드처럼 모두 한 줄.
- */
+/** 검색 파라미터가 준비되기 전의 초기 화면 */
 export function SummaryCardsSkeleton() {
   return (
     <section aria-label="요약" aria-busy className={GRID}>
-      <SummaryCard
-        title={TITLES.members}
-        value={<ValueSkeleton />}
-        sub={<SubSkeleton />}
-      />
-      <SummaryCard
-        title={TITLES.products}
-        value={<ValueSkeleton />}
-        sub={<SubSkeleton />}
-      />
+      <SummaryCard title={TITLES.members} value={<ValueSkeleton />} sub={<SubSkeleton />} />
+      <SummaryCard title={TITLES.products} value={<ValueSkeleton />} sub={<SubSkeleton />} />
       <SummaryCard
         title={
-          <span className="flex h-5 items-center">
-            <Skeleton className="h-3.5 w-24" />
+          <span className="flex h-4 items-center sm:h-5">
+            <Skeleton className="h-3.5 w-24 max-w-full" />
           </span>
         }
         value={<ValueSkeleton />}
         sub={<SubSkeleton />}
       />
-      <SummaryCard
-        title={TITLES.revenue}
-        value={<ValueSkeleton />}
-        sub={<SubSkeleton />}
-      />
+      <SummaryCard title={TITLES.revenue} value={<ValueSkeleton />} sub={<SubSkeleton />} />
     </section>
   );
 }

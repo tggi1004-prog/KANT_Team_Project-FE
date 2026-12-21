@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import styles from "./admin.module.css";
 
 export const metadata: Metadata = {
   title: "관리자",
@@ -13,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <SidebarProvider className="flex-col [--header-height:3.5rem]">
+    <SidebarProvider className={`${styles.admin} flex-col [--header-height:3.5rem]`}>
       <header className="sticky top-0 z-20 flex h-(--header-height) w-full shrink-0 items-center gap-2 border-b bg-background px-4">
         <SidebarTrigger className="md:hidden" aria-label="관리자 메뉴 열기" />
         <Link href="/admin" className="font-title text-lg text-primary">

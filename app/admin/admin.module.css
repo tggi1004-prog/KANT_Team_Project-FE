@@ -1,0 +1,54 @@
+/* 관리자 테마는 쇼핑몰과 분리하되 강조색은 :root의 primary를 공유한다. */
+.admin {
+  --radius: 0.75rem;
+
+  --background: #fafaf9;
+  --foreground: #1c1917;
+
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+
+  --muted: #f5f5f4;
+  --muted-foreground: #57534e;
+
+  --accent: #f5f5f4;
+  --accent-foreground: #1c1917;
+
+  --border: #e7e5e4;
+  --input: #d6d3d1;
+
+  --chart-1: #2f5233;
+  --chart-2: #4d7c53;
+  --chart-3: #7ba27f;
+  --chart-4: #a9c4ac;
+  --chart-5: #d3e2d4;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1c1917;
+  --sidebar-accent: #f5f5f4;
+  --sidebar-accent-foreground: #1c1917;
+  --sidebar-border: #e7e5e4;
+}
+
+/* 테두리가 겹치지 않도록 shadcn Card의 기본 ring을 덮어쓴다. */
+.admin [data-slot="card"] {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+}
+
+.admin [data-slot="card-header"] {
+  border-top-left-radius: 0.75rem;
+  border-top-right-radius: 0.75rem;
+}
+
+.admin [data-slot="card-footer"] {
+  border-bottom-left-radius: 0.75rem;
+  border-bottom-right-radius: 0.75rem;
+}
+
+.admin [data-slot="sidebar-menu-button"] {
+  border-radius: 0.5rem;
+}

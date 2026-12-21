@@ -1,18 +1,7 @@
 "use client";
 
-import {
-  Bar,
-  CartesianGrid,
-  ComposedChart,
-  Line,
-  XAxis,
-  YAxis,
-} from "recharts";
-import {
-  ChartContainer,
-  ChartTooltip,
-  type ChartConfig,
-} from "@/components/ui/chart";
+import { Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts";
+import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 import { formatNumber } from "@/lib/format";
 import type { DailyTrendPoint } from "@/lib/admin/daily-trend";
 
@@ -21,7 +10,7 @@ import type { DailyTrendPoint } from "@/lib/admin/daily-trend";
 
 const chartConfig = {
   revenue: { label: "매출(막대)", color: "var(--chart-1)" },
-  orderCount: { label: "주문 수(선)", color: "var(--chart-2)" },
+  orderCount: { label: "주문 수(선)", color: "var(--secondary)" },
 } satisfies ChartConfig;
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"] as const;
@@ -38,8 +27,7 @@ function weekdayOf(date: string) {
 
 /** 축 눈금용 짧은 금액: 1,250,000 → "125만", 45,000 → "4.5만"(소수 한 자리까지) */
 function compactWon(value: number) {
-  if (value >= 10_000)
-    return `${formatNumber(Math.round(value / 1_000) / 10)}만`;
+  if (value >= 10_000) return `${formatNumber(Math.round(value / 1_000) / 10)}만`;
   return formatNumber(value);
 }
 
@@ -55,9 +43,7 @@ function pickTicks(dates: string[]) {
   const n = dates.length;
   if (n > 62) {
     const monthStarts = dates.filter((date) => date.endsWith("-01"));
-    return monthStarts[0] === dates[0]
-      ? monthStarts
-      : [dates[0], ...monthStarts];
+    return monthStarts[0] === dates[0] ? monthStarts : [dates[0], ...monthStarts];
   }
   const step = n <= 7 ? 1 : n <= 31 ? Math.ceil(n / 8) : 7;
   return dates.filter((_, index) => index % step === 0);
@@ -68,10 +54,7 @@ export function DailyTrendChart({ data }: { data: DailyTrendPoint[] }) {
 
   return (
     <ChartContainer config={chartConfig} className="aspect-auto h-72 w-full">
-      <ComposedChart
-        data={data}
-        margin={{ top: 8, right: 4, left: 4, bottom: 0 }}
-      >
+      <ComposedChart data={data} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
         <CartesianGrid vertical={false} />
         <XAxis
           dataKey="date"
@@ -113,15 +96,13 @@ export function DailyTrendChart({ data }: { data: DailyTrendPoint[] }) {
                 </p>
                 <p className="flex justify-between gap-4">
                   <span className="text-muted-foreground">주문</span>
-                  <span className="tabular-nums">
+                  <span className="tabular-nums text-secondary">
                     {formatNumber(point.orderCount)}건
                   </span>
                 </p>
                 <p className="flex justify-between gap-4">
                   <span className="text-muted-foreground">매출</span>
-                  <span className="tabular-nums">
-                    {formatNumber(point.revenue)}원
-                  </span>
+                  <span className="tabular-nums">{formatNumber(point.revenue)}원</span>
                 </p>
               </div>
             );
@@ -141,11 +122,7 @@ export function DailyTrendChart({ data }: { data: DailyTrendPoint[] }) {
           type="monotone"
           stroke="var(--color-orderCount)"
           strokeWidth={2}
-          dot={
-            data.length <= 31
-              ? { r: 3, fill: "var(--color-orderCount)" }
-              : false
-          }
+          dot={data.length <= 31 ? { r: 3, fill: "var(--color-orderCount)" } : false}
         />
       </ComposedChart>
     </ChartContainer>
