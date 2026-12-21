@@ -48,7 +48,37 @@ export function useCart() {
       }),
     );
   }
+  function toggleSelected(id: ProductRow["id"]) {
+    setCarts(
+      carts.map((cartitem) => {
+        if (id === cartitem.id) {
+          return { ...cartitem, selected: !cartitem.selected };
+        } else {
+          return cartitem;
+        }
+      }),
+    );
+  }
+  const selectedTotal = carts
+    .filter((item) => item.selected)
+    .reduce((sum, item) => sum + item.price * item.quantity, 0);
 
+  function toggleAll() {
+    const isAllSelected = carts.every((item) => item.selected);
+    setCarts(
+      carts.map((item) => {
+        return { ...item, selected: !isAllSelected };
+      }),
+    );
+  }
   // 상태값과 조작 함수들을 밖으로 내보냄
-  return { carts, addToCart, removeFromCart, changeQuantity };
+  return {
+    carts,
+    addToCart,
+    removeFromCart,
+    changeQuantity,
+    toggleSelected,
+    selectedTotal,
+    toggleAll,
+  };
 }
