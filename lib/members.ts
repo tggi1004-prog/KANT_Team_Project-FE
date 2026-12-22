@@ -114,3 +114,32 @@ export async function getMemberOrder(userId: string, orderId: string) {
 export async function cancelMemberOrder(userId: string, orderId: string) {
   await pool.query("SELECT public.cancel_order($1, $2)", [userId, orderId]);
 }
+
+// 상품 찜만 확인한다. 같은 테이블의 패키지 좋아요는 변경하지 않는다.
+export async function hasProductLike(userId: string, productId: number) {
+  const result = await pool.query(
+    "SELECT 1 FROM public.likes WHERE user_id = $1 AND product_id = $2",
+    [userId, productId],
+  );
+  return result.rowCount === 1;
+}
+
+// 같은 요청이 반복되어도 회원·상품당 찜 한 건만 유지한다.
+export async function setProductLike(userId: string, productId: number, liked: boolean) {
+  if (!liked) {
+    await pool.query(
+      "DELETE FROM public.likes WHERE user_id = $1 AND product_id = $2",
+      [userId, productId],
+    );
+    return;
+  }
+  const result = await pool.query(
+    `INSERT INTO public.likes (user_id, product_id)
+     SELECT $1, id FROM public.products WHERE id = $2 AND sale_status = 'on_sale'
+     ON CONFLICT (user_id, product_id) DO NOTHING`,
+    [userId, productId],
+  );
+  if (!result.rowCount && !(await hasProductLike(userId, productId))) {
+    throw new Error("상품을 확인할 수 없습니다.");
+  }
+}

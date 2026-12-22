@@ -8,7 +8,11 @@ import { logout } from "@/app/login/action";
 import { getCurrentUser } from "@/lib/auth";
 
 // 서버에서 로그인 상태를 확인하고 회원 메뉴를 표시하는 컴포넌트
+import { io } from "next/cache";
+
 export default async function UserMenu() {
+  await io();
+
   // 로그인한 회원이면 회원 정보 객체를 반환하고,
   // 비로그인 또는 탈퇴 회원이면 null 반환
   const member = await getCurrentUser();

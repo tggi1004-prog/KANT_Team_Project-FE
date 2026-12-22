@@ -1,25 +1,50 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
+import { ShoppingCart } from "lucide-react";
 import { login } from "./action";
 
-// 이메일과 비밀번호로 로그인 서버 액션을 검증하는 테스트용 화면이다.
+const inputStyle = "w-full min-w-0 rounded-lg border border-input bg-background px-4 py-3 text-base font-normal text-foreground placeholder:text-muted-foreground/80 focus:border-primary focus:ring-2 focus:ring-primary/20";
+
 export default function LoginPage() {
-  // 로그인 실패 시 반환된 메시지를 표시하고 처리 중에는 재제출을 막는다.
+  // 기존 서버 액션의 검증 결과를 보여 주고 제출 중 중복 요청을 막는다.
   const [message, action, pending] = useActionState(login, "");
 
   return (
-    <form action={action} className="flex flex-col gap-3 p-10">
-      <h1>로그인 테스트</h1>
+    <main className="flex flex-1 items-start justify-center bg-background px-4 py-10 text-foreground sm:py-14">
+      <form action={action} className="grid w-full max-w-md gap-5 rounded-2xl border border-border bg-card p-6 sm:p-10">
+        <header className="text-center">
+          <h1 className="font-title text-3xl font-bold">로그인</h1>
+          <p className="mt-2 text-sm text-muted-foreground">처음 자취, 예산과 크기에 맞게 채워요.</p>
+        </header>
 
-      {/* 서버 액션이 email과 pwd라는 키로 읽을 수 있도록 입력 이름을 맞춘다. */}
-      <input name="email" placeholder="이메일" />
-      <input name="pwd" type="password" placeholder="비밀번호" />
+        <p className="flex items-center gap-2 rounded-lg bg-muted px-4 py-3 text-sm">
+          <ShoppingCart size={18} aria-hidden="true" />
+          장바구니를 보려면 로그인이 필요해요.
+        </p>
 
-      <button disabled={pending}>로그인</button>
+        <label className="grid min-w-0 gap-2 text-sm font-semibold">
+          이메일
+          <input className={inputStyle} type="email" name="email"
+            placeholder="example@email.com" autoComplete="email" required />
+        </label>
 
-      {/* 로그인 성공 시 서버에서 이동하므로 이 위치에는 실패 안내가 표시된다. */}
-      <p className="text-red-500">{message}</p>
-    </form>
+        <label className="grid min-w-0 gap-2 text-sm font-semibold">
+          비밀번호
+          <input className={inputStyle} type="password" name="pwd"
+            placeholder="비밀번호 입력" autoComplete="current-password" required />
+        </label>
+
+        {message && <p role="status" className="text-sm font-medium text-destructive">{message}</p>}
+        <button type="submit" disabled={pending}
+          className="cursor-pointer rounded-lg bg-secondary px-5 py-3 font-semibold text-secondary-foreground hover:bg-secondary/90 disabled:opacity-60">
+          {pending ? "로그인 처리 중…" : "로그인"}
+        </button>
+        <Link href="/signup" className="justify-self-center text-sm font-semibold text-primary hover:underline">
+          회원가입
+        </Link>
+      </form>
+    </main>
   );
 }

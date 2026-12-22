@@ -1,8 +1,3 @@
-"use client";
-
-import { useState } from "react";
-import { Share2 } from "lucide-react";
-
 // DB에 정의된 상품 데이터 타입
 import type { ProductRow } from "@/types/db";
 
@@ -23,12 +18,10 @@ const stores: Record<ProductRow["store"], string> = {
 // 상품 정보 컴포넌트에서 전달받는 데이터 타입
 type Props = {
   product: ProductRow;
+  liked: boolean;
 };
 
-export default function ProductInfo({ product }: Props) {
-  // 상품 공유 결과 메시지 관리
-  const [shareMessage, setShareMessage] = useState("");
-
+export default function ProductInfo({ product, liked }: Props) {
   // 판매 상태가 판매 중이고 재고가 1개 이상이면 구매 가능
   const available = product.sale_status === "on_sale" && product.stock > 0;
 
@@ -38,16 +31,6 @@ export default function ProductInfo({ product }: Props) {
     { label: "세로", value: product.depth_cm },
     { label: "높이", value: product.height_cm },
   ];
-
-  // 현재 상품 상세 페이지 주소를 클립보드에 복사
-  async function handleShare() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setShareMessage("상품 주소가 복사되었습니다.");
-    } catch {
-      setShareMessage("주소 복사에 실패했습니다.");
-    }
-  }
 
   return (
     <article className="flex min-w-0 flex-col gap-6">
@@ -95,21 +78,8 @@ export default function ProductInfo({ product }: Props) {
 
       {/* 사용자 공간 정보 및 적합 여부 비교 기능 연결 예정 */}
 
-      {/* 장바구니 예산 데이터 연결 예정 */}
-
-      {/* 상품 수량 선택 및 구매 영역 */}
-      <QuantitySelector product={product} />
-
-      {/* 현재 상품 주소 공유 */}
-      <div>
-        <button type="button" onClick={handleShare}
-          className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground hover:text-primary">
-          <Share2 size={17} />
-          이 상품 공유하기
-        </button>
-        {/* 상품 주소 복사 결과 안내 */}
-        <p role="status" className="mt-2 text-sm text-primary">{shareMessage}</p>
-      </div>
+      {/* 상품 수량과 예산을 계산하고 로그인한 회원의 찜 상태를 표시한다. */}
+      <QuantitySelector product={product} liked={liked} />
     </article>
   );
 }

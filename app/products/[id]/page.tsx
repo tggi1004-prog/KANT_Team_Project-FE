@@ -1,3 +1,5 @@
+import { getCurrentUser } from "@/lib/auth";
+import { hasProductLike } from "@/lib/members";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -66,6 +68,10 @@ async function ProductDetail({ params }: Props) {
   // 존재하지 않거나 숨김 처리된 상품은 404 페이지로 이동
   if (!product) notFound();
 
+  // 비회원도 상품을 볼 수 있으며 찜 여부는 로그인한 회원만 조회한다.
+  const member = await getCurrentUser();
+  const liked = member ? await hasProductLike(member.id, product.id) : false;
+
   return (
     <div key={product.id}>
       {/* 상단 상품 이미지 및 구매 정보 영역 */}
@@ -74,7 +80,7 @@ async function ProductDetail({ params }: Props) {
         <ProductImage src={product.image_url} name={product.name} />
 
         {/* 오른쪽 상품 정보 및 수량 선택 */}
-        <ProductInfo product={product} />
+        <ProductInfo product={product} liked={liked} />
       </section>
 
       {/* 하단 상품 상세 정보 및 배송 안내 */}

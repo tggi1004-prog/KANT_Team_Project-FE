@@ -1,28 +1,58 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { createMember } from "./action";
 
-// 회원가입 입력값을 createMember 서버 액션에 전달하는 테스트용 화면이다.
+const inputStyle = "w-full min-w-0 rounded-lg border border-input bg-background px-4 py-3 text-base font-normal text-foreground placeholder:text-muted-foreground/80 focus:border-primary focus:ring-2 focus:ring-primary/20";
+
 export default function SignupPage() {
-  // message는 서버의 안내 문구, action은 폼 제출 함수, pending은 요청 진행 여부다.
+  // 기존 서버 액션의 검증 결과를 보여 주고 제출 중 중복 요청을 막는다.
   const [message, action, pending] = useActionState(createMember, "");
 
   return (
-    <form action={action} className="flex flex-col gap-3 p-10">
-      <h1>회원가입 테스트</h1>
+    <main className="flex flex-1 items-start justify-center bg-background px-4 py-10 text-foreground sm:py-14">
+      <form action={action} className="grid w-full max-w-xl gap-5 rounded-2xl border border-border bg-card p-6 sm:p-10">
+        <header className="text-center">
+          <h1 className="font-title text-3xl font-bold">회원가입</h1>
+        </header>
 
-      {/* 각 name은 회원가입 서버 액션이 FormData에서 읽는 키와 일치해야 한다. */}
-      <input name="nickname" placeholder="닉네임" />
-      <input name="email" placeholder="이메일" />
-      <input name="pwd" type="password" placeholder="비밀번호" />
-      <input name="pwdConfirm" type="password" placeholder="비밀번호 확인" />
+        {/* 프로필 테이블에 저장되는 닉네임을 입력받는다. */}
+        <label className="grid min-w-0 gap-2 text-sm font-semibold">
+          닉네임
+          <input className={inputStyle} type="text" name="nickname"
+            placeholder="닉네임 입력 (최대 20자)" autoComplete="nickname" required />
+        </label>
 
-      {/* 가입 처리 중 같은 요청을 중복 제출하지 않도록 버튼을 잠근다. */}
-      <button disabled={pending}>회원가입</button>
+        <label className="grid min-w-0 gap-2 text-sm font-semibold">
+          이메일
+          <input className={inputStyle} type="email" name="email"
+            placeholder="example@email.com" autoComplete="email" required />
+        </label>
 
-      {/* 입력 오류나 이메일 인증 안내를 서버에서 받은 문구로 표시한다. */}
-      <p className="text-red-500">{message}</p>
-    </form>
+        {/* 좁은 화면에서는 두 비밀번호 입력란을 세로로 배치한다. */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="grid min-w-0 gap-2 text-sm font-semibold">
+            비밀번호
+            <input className={inputStyle} type="password" name="pwd"
+              placeholder="8자 이상" autoComplete="new-password" required />
+          </label>
+          <label className="grid min-w-0 gap-2 text-sm font-semibold">
+            비밀번호 확인
+            <input className={inputStyle} type="password" name="pwdConfirm"
+              placeholder="한 번 더 입력" autoComplete="new-password" required />
+          </label>
+        </div>
+
+        {message && <p role="status" className="text-sm font-medium text-destructive">{message}</p>}
+        <button type="submit" disabled={pending}
+          className="cursor-pointer rounded-lg bg-secondary px-5 py-3 font-semibold text-secondary-foreground hover:bg-secondary/90 disabled:opacity-60">
+          {pending ? "회원가입 처리 중…" : "가입 완료 · 로그인으로"}
+        </button>
+        <Link href="/login" className="justify-self-center text-sm font-semibold text-primary hover:underline">
+          로그인
+        </Link>
+      </form>
+    </main>
   );
 }
