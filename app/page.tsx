@@ -8,7 +8,7 @@ export default function Home() {
       <section className="relative h-72 overflow-hidden rounded-xl bg-muted sm:h-96">
         <Image
           src="/images/hero/home.webp"
-          alt="자취 바구니 메인 이미지"
+          alt="방한칸 메인 이미지"
           fill
           priority
           sizes="(min-width: 1152px) 1152px, 100vw"
@@ -16,16 +16,16 @@ export default function Home() {
         />
       </section>
       <section className="mt-8 text-center">
-        <h1 className="font-title text-3xl text-primary">자취 바구니</h1>
-        <p className="mt-2 text-muted-foreground">
-          예산 안에서 담는 자취방 꿀템 장바구니
-        </p>
-        <Link
-          href="/products"
-          className={buttonVariants({ size: "lg", className: "mt-6" })}
-        >
-          꿀템 보러가기
-        </Link>
+        <h1>
+          <Image
+            src="/image/logo/logo.png"
+            alt="방한칸 - 내 방 한 칸, 치수부터 예산까지"
+            width={584}
+            height={375}
+            sizes="320px"
+            className="mx-auto h-auto w-72 sm:w-80"
+          />
+        </h1>
       </section>
     </main>
   );

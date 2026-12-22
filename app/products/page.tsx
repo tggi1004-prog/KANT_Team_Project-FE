@@ -1,6 +1,7 @@
 // 꿀템 목록 화면 (/products?category=storage&sort=price_asc&page=2)
 import { Suspense } from "react";
 import Link from "next/link";
+import ProductCard from "@/components/product/ProductCard";
 import { getProducts, PAGE_SIZE } from "@/lib/products";
 import type { ProductCategory } from "@/types/db";
 import type { ProductSort } from "@/types/product";
@@ -29,8 +30,8 @@ export default function ProductsPage({
 }) {
   // cacheComponents가 켜져 있어 DB를 읽는 부분은 Suspense 안에 둡니다. (기다리는 동안 fallback 표시)
   return (
-    <main style={{ padding: 24 }}>
-      <h1>꿀템 목록</h1>
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <h1 className="mb-4 font-title text-2xl text-primary">꿀템 목록</h1>
       <Suspense fallback={<p>불러오는 중…</p>}>
         <ProductList searchParams={searchParams} />
       </Suspense>
@@ -68,31 +69,18 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <p>
+      <p className="mb-4 text-sm text-muted-foreground">
         총 {total}개 · {current}/{totalPages}페이지
       </p>
-      {/* 한 줄에 4개 */}
-      <ul
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
-          gap: 16,
-          listStyle: "none",
-          padding: 0,
-        }}
-      >
+      {/* 모바일 2열, 데스크톱 4열 */}
+      <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {items.map((item) => (
           <li key={item.id}>
-            <Link href={`/products/${item.id}`}>
-              <strong>{item.name}</strong>
-            </Link>
-            <div>{item.brand ?? item.store}</div>
-            <div>{item.price.toLocaleString("ko-KR")}원</div>
-            {item.stock === 0 && <div>품절</div>}
+            <ProductCard product={item} />
           </li>
         ))}
       </ul>
-      <nav style={{ display: "flex", gap: 12 }}>
+      <nav className="mt-8 flex justify-center gap-4">
         {current > 1 && <Link href={pageHref(current - 1)}>이전</Link>}
         {current < totalPages && <Link href={pageHref(current + 1)}>다음</Link>}
       </nav>
