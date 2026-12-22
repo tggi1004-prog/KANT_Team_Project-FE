@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition, type DragEvent } from "react";
+import { useMemo, useRef, useState, useTransition, type DragEvent } from "react";
 import { ArrowDown, ArrowLeft, Check, PackageCheck, Plus, Search } from "lucide-react";
 import { cn } from "cn";
 import { Input } from "@/components/ui/input";
@@ -27,6 +27,7 @@ import {
   type Draft,
   type Viewer,
 } from "./model";
+import { NameExamples } from "./NameExamples";
 import { BoxButton, CopyLinkButton, KindBadge, ProductThumb, QtyStepper, Receipt, ReasonTag, boxLinkClass } from "./ui";
 import s from "./box.module.css";
 
@@ -183,6 +184,7 @@ export function PackView({
   const [triedSubmit, setTriedSubmit] = useState(false);
   const [sealedId, setSealedId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const nameRef = useRef<HTMLInputElement>(null);
 
   const lines = linesOf(draft.qty, products);
   const problem = draftProblem(draft, products);
@@ -199,6 +201,15 @@ export function PackView({
     setDraft((d) => ({ ...d, qty: withQty(d.qty, p.id, already + 1) }));
     setBump((b) => b + 1);
     setAnnounce(`${p.name}을(를) 상자에 담았어요. 지금 ${already + 1}개.`);
+  };
+
+  const pickName = (name: string) => {
+    setDraft((d) => ({ ...d, name }));
+    setAnnounce(`이름 칸에 ${name}을(를) 채웠어요.`);
+    const input = nameRef.current;
+    if (!input) return;
+    input.focus();
+    requestAnimationFrame(() => input.setSelectionRange(name.length, name.length));
   };
 
   const onDrop = (e: DragEvent) => {
@@ -345,6 +356,7 @@ export function PackView({
                   상자 이름
                 </Label>
                 <Input
+                  ref={nameRef}
                   id="box-name"
                   value={draft.name}
                   onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
@@ -353,6 +365,7 @@ export function PackView({
                   aria-invalid={triedSubmit && !draft.name.trim() ? true : undefined}
                   className="h-12 rounded-full bg-background px-5 ring-1 ring-border"
                 />
+                <NameExamples current={draft.name} onPick={pickName} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="box-desc" className="px-1 font-bold">
