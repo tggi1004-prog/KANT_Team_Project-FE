@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const NAV = [
-  { href: "/products", label: "꿀템" },
+  { href: "/products", label: "상품" },
   { href: "/search", label: "검색" },
   { href: "/cart", label: "장바구니" },
 ];
@@ -11,7 +11,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
         <Link href="/" className="font-title text-xl text-primary">
-          자취 바구니
+          방 한 칸
         </Link>
         <nav className="flex items-center gap-1 text-sm font-medium">
           {NAV.map((item) => (

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import Badge from "@/components/ui/Badge";
+import BhBadge from "@/components/ui/common/BhBadge";
 import { formatPrice } from "@/lib/format";
 import type { ProductCard as ProductCardData } from "@/types/product";
 
@@ -29,9 +29,9 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
           </div>
         )}
         {soldOut && (
-          <Badge tone="destructive" className="absolute left-2 top-2">
+          <BhBadge tone="destructive" className="absolute left-2 top-2">
             품절
-          </Badge>
+          </BhBadge>
         )}
       </div>
       <div className="space-y-1 p-3">

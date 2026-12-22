@@ -11,7 +11,7 @@ const tones: Record<Tone, string> = {
 
 type BadgeProps = HTMLAttributes<HTMLSpanElement> & { tone?: Tone };
 
-export default function Badge({
+export default function BhBadge({
   tone = "default",
   className = "",
   ...props

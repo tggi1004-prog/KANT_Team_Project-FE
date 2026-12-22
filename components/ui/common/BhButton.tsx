@@ -33,7 +33,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: Size;
 };
 
-export default function Button({
+export default function BhButton({
   variant,
   size,
   className,
