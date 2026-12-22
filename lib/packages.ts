@@ -4,7 +4,7 @@ import { pool } from "@/lib/db";
 export type HomePackage = {
   id: string;
   name: string;
-  budget: number;
+  budget: number | null; // 예산 없이 만든 패키지는 null
   total: number;
 };
 

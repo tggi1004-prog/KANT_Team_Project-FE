@@ -68,9 +68,11 @@ async function PackageRow() {
         <li key={pkg.id} className="rounded-xl border border-border bg-card p-4">
           <h3 className="font-medium">{pkg.name}</h3>
           <p className="font-bold">{formatPrice(pkg.total)}</p>
-          <p className="text-xs text-muted-foreground">
-            예산 {formatPrice(pkg.budget)}
-          </p>
+          {pkg.budget !== null && (
+            <p className="text-xs text-muted-foreground">
+              예산 {formatPrice(pkg.budget)}
+            </p>
+          )}
         </li>
       ))}
     </ul>
