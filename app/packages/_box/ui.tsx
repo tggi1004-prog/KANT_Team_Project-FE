@@ -1,0 +1,202 @@
+"use client";
+
+import Image from "next/image";
+import { useState, type ComponentProps } from "react";
+import { Check, Heart, Link2, Minus, Plus } from "lucide-react";
+import { cn } from "cn";
+import { Button } from "@/components/ui/button";
+import BhBadge from "@/components/ui/common/BhBadge";
+import { formatPrice } from "@/lib/format";
+import type { PackageLine, PackageProduct } from "@/types/package";
+import { reasonLabel, summarize } from "./model";
+
+type Tone = "primary" | "kraft" | "soft" | "ghost" | "danger";
+
+const TONES: Record<Tone, string> = {
+  primary: "bg-primary text-primary-foreground hover:bg-primary/85 shadow-sm",
+  kraft: "bg-[#b97f45] text-white hover:bg-[#a86f39] shadow-sm",
+  soft: "bg-card text-foreground ring-1 ring-border hover:bg-muted",
+  ghost: "bg-transparent hover:bg-muted",
+  danger: "bg-transparent text-destructive ring-1 ring-destructive/30 hover:bg-destructive/10",
+};
+
+export function BoxButton({
+  tone = "primary",
+  className,
+  ...props
+}: ComponentProps<typeof Button> & { tone?: Tone }) {
+  return (
+    <Button
+      variant="ghost"
+      className={cn("h-11 gap-2 rounded-full px-6 text-sm font-bold", TONES[tone], className)}
+      {...props}
+    />
+  );
+}
+
+export function boxLinkClass(tone: Tone = "primary", className?: string) {
+  return cn(
+    "inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold whitespace-nowrap outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 [&_svg]:size-4",
+    TONES[tone],
+    className,
+  );
+}
+
+export function KindBadge({ official, className }: { official: boolean; className?: string }) {
+  return (
+    <BhBadge
+      tone={official ? "primary" : "default"}
+      className={cn("shrink-0 px-3 py-1 font-bold", !official && "bg-accent text-accent-foreground", className)}
+    >
+      {official ? "공식 추천" : "사용자 추천"}
+    </BhBadge>
+  );
+}
+
+export function ReasonTag({ product, className }: { product: PackageProduct; className?: string }) {
+  const reason = reasonLabel(product);
+  if (!reason) return null;
+  return (
+    <BhBadge tone="destructive" className={cn("shrink-0 px-2.5 py-1 font-bold", className)}>
+      {reason} · 합계 제외
+    </BhBadge>
+  );
+}
+
+export function LikeButton({
+  count,
+  liked,
+  onToggle,
+  pending = false,
+  compact = false,
+}: {
+  count: number;
+  liked: boolean;
+  onToggle: () => void;
+  pending?: boolean;
+  compact?: boolean;
+}) {
+  return (
+    <Button
+      variant="ghost"
+      onClick={onToggle}
+      aria-busy={pending}
+      aria-pressed={liked}
+      aria-label={`좋아요 ${count}개${liked ? ", 내가 누름" : ""}`}
+      className={cn(
+        "shrink-0 rounded-full font-bold tabular-nums ring-1",
+        compact ? "h-9 gap-1.5 px-3.5 text-xs" : "h-11 gap-2 px-5",
+        liked
+          ? "bg-secondary text-secondary-foreground ring-secondary hover:bg-secondary/90 hover:text-secondary-foreground"
+          : "bg-card ring-border hover:ring-secondary",
+      )}
+    >
+      <Heart className={compact ? "size-3.5" : "size-4"} fill={liked ? "currentColor" : "none"} />
+      {count}
+    </Button>
+  );
+}
+
+export function QtyStepper({
+  value,
+  onChange,
+  label,
+  min = 1,
+  max = 99,
+  disabled = false,
+}: {
+  value: number;
+  onChange: (next: number) => void;
+  label: string;
+  min?: number;
+  max?: number;
+  disabled?: boolean;
+}) {
+  return (
+    <div role="group" aria-label={`${label} 수량`} className="inline-flex shrink-0 items-center rounded-full bg-muted p-1">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className="rounded-full hover:bg-card"
+        onClick={() => onChange(value - 1)}
+        disabled={disabled || value <= min}
+        aria-label={`${label} 하나 빼기`}
+      >
+        <Minus />
+      </Button>
+      <span className="w-8 text-center text-sm font-extrabold tabular-nums" aria-live="polite">
+        {value}
+      </span>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className="rounded-full hover:bg-card"
+        onClick={() => onChange(value + 1)}
+        disabled={disabled || value >= max}
+        aria-label={`${label} 하나 더하기`}
+      >
+        <Plus />
+      </Button>
+    </div>
+  );
+}
+
+export function ProductThumb({
+  product,
+  className,
+  sizes = "96px",
+}: {
+  product: PackageProduct;
+  className?: string;
+  sizes?: string;
+}) {
+  return (
+    <span className={cn("relative block shrink-0 overflow-hidden bg-white", className)}>
+      {product.image_url ? (
+        <Image src={product.image_url} alt="" fill sizes={sizes} className="object-contain p-1.5" draggable={false} />
+      ) : null}
+    </span>
+  );
+}
+
+export function Receipt({ lines, label, className }: { lines: PackageLine[]; label: string; className?: string }) {
+  const { total, itemCount, kindCount } = summarize(lines);
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[1.75rem] bg-foreground px-6 py-4 text-background shadow-lg",
+        className,
+      )}
+      aria-live="polite"
+    >
+      <span className="text-sm">
+        {label} <b className="tabular-nums">{kindCount}종</b> · <b className="tabular-nums">{itemCount}개</b>
+      </span>
+      <span className="text-xl font-extrabold tabular-nums">합계 {formatPrice(total)}</span>
+    </div>
+  );
+}
+
+export function CopyLinkButton({ path, className }: { path: string; className?: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <BoxButton
+      tone="soft"
+      className={className}
+      onClick={async () => {
+        const url = `${window.location.origin}${path}`;
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch {
+          window.prompt("아래 링크를 복사해 주세요", url);
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      }}
+    >
+      {copied ? <Check /> : <Link2 />}
+      <span aria-live="polite">{copied ? "복사했어요" : "링크 복사"}</span>
+    </BoxButton>
+  );
+}
+
