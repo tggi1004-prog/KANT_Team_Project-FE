@@ -6,6 +6,7 @@ import ProductCard from "@/components/product/ProductCard";
 import { getProducts, PAGE_SIZE } from "@/lib/products";
 import type { ProductCategory } from "@/types/db";
 import type { ProductSort } from "@/types/product";
+import AddToCartButton from "@/components/cart/AddToCartButton";
 import SortSelect from "./_components/SortSelect";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
