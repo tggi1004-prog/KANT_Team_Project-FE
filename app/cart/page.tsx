@@ -13,7 +13,8 @@ export default function CartPage() {
     toggleAll,
   } = useCart();
 
-  const isAllSelected = carts.length > 0 && carts.every((item) => item.selected);
+  const isAllSelected =
+    carts.length > 0 && carts.every((item) => item.selected);
   const hasSelected = carts.some((item) => item.selected);
 
   return (

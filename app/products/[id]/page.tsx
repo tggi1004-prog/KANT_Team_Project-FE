@@ -1,35 +1,75 @@
-// ⚠️ 임시 테스트 페이지입니다. getProductById 확인용이라 커밋하지 말고, 확인 후 지우세요.
-// (실제 상세 화면은 이정환 님 담당입니다.)
+import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+
+// 지태근 님의 상품 단건 조회 함수
 import { getProductById } from "@/lib/products";
 
-type Props = { params: Promise<{ id: string }> };
+// 상품 상세 페이지 전용 컴포넌트
+import ProductImage from "./_components/ProductImage";
+import ProductInfo from "./_components/ProductInfo";
+import ProductDetailTabs from "./_components/ProductDetailTabs";
 
-export default async function ProductTestPage({ params }: Props) {
+// 동적 경로에서 전달받는 상품 ID 타입
+type Props = {
+  params: Promise<{ id: string }>;
+};
+
+// 상품 상세 페이지의 전체 레이아웃
+export default function ProductPage({ params }: Props) {
+  return (
+    <main className="min-h-screen bg-background text-foreground">
+      <div className="mx-auto w-full max-w-6xl px-6 py-10">
+        {/* 현재 페이지의 위치 및 이전 페이지 이동 경로 */}
+        <nav aria-label="현재 위치" className="mb-8 flex items-center gap-3 text-sm text-muted-foreground">
+          <Link href="/" className="hover:underline">홈</Link>
+          <span>/</span>
+          <Link href="/products" className="hover:underline">상품 목록</Link>
+          <span>/</span>
+          <span className="font-semibold text-foreground">상품 상세</span>
+        </nav>
+
+        {/* DB에서 상품 정보를 조회하는 동안 로딩 문구 표시 */}
+        <Suspense fallback={<p className="py-20 text-center">상품 정보를 불러오는 중입니다.</p>}>
+          <ProductDetail params={params} />
+        </Suspense>
+      </div>
+    </main>
+  );
+}
+
+// 상품 ID를 이용하여 실제 상품 데이터를 조회하는 서버 컴포넌트
+async function ProductDetail({ params }: Props) {
+  // URL에서 상품 ID 추출
   const { id } = await params;
 
-  // 주소의 id는 문자열이라 숫자 모양이 아니면 DB에 보내지 않고 404로 보냅니다.
-  if (!/^\d+$/.test(id)) notFound();
+  // 양의 정수 형태의 상품 ID만 허용
+  // 잘못된 주소로 접근하면 404 페이지 표시
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) {
+    notFound();
+  }
 
+  // 상품 ID에 해당하는 상품 한 건 조회
   const product = await getProductById(id);
+
+  // 존재하지 않거나 숨김 처리된 상품은 404 페이지로 이동
   if (!product) notFound();
 
   return (
-    <main style={{ padding: 24 }}>
-      <h1>{product.name}</h1>
-      <ul>
-        <li>id: {product.id}</li>
-        <li>가격: {product.price}원</li>
-        <li>
-          재고: {product.stock}
-          {product.stock === 0 ? " (품절)" : ""}
-        </li>
-        <li>판매 상태: {product.sale_status}</li>
-        <li>
-          크기(가로×깊이×높이): {product.width_cm ?? "-"} ×{" "}
-          {product.depth_cm ?? "-"} × {product.height_cm ?? "-"} cm
-        </li>
-      </ul>
-    </main>
+    <div key={product.id}>
+      {/* 상단 상품 이미지 및 구매 정보 영역 */}
+      <section className="grid grid-cols-1 items-start gap-12 md:grid-cols-[3fr_2fr]">
+        {/* 왼쪽 상품 대표 이미지 */}
+        <ProductImage src={product.image_url} name={product.name} />
+
+        {/* 오른쪽 상품 정보 및 수량 선택 */}
+        <ProductInfo product={product} />
+      </section>
+
+      {/* 하단 상품 상세 정보 및 배송 안내 */}
+      <section className="mt-14 border-t border-border pt-6">
+        <ProductDetailTabs description={product.description} videos={product.recommend_videos} />
+      </section>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+// 페이지가 렌더링되기 전에 인증 상태를 확인하고 요청과 응답에 세션 변경을 반영한다.
 export async function proxy(request: NextRequest) {
   // 로그인 화면으로 이동할 때도 갱신되거나 삭제된 쿠키를 전달한다.
   const updates: { name: string; value: string; options: CookieOptions }[] = [];
@@ -18,6 +19,7 @@ export async function proxy(request: NextRequest) {
             request.cookies.set(cookie.name, cookie.value);
             updates.push(cookie);
           }
+          // 인증 응답에 포함된 캐시 정책을 최종 응답에도 전달한다.
           for (const [key, value] of Object.entries(headers ?? {})) {
             cacheHeaders.set(key, value);
           }
@@ -29,10 +31,12 @@ export async function proxy(request: NextRequest) {
   // 토큰을 검증하고 필요하면 세션을 갱신한다.
   const { data, error } = await supabase.auth.getClaims();
   const path = request.nextUrl.pathname;
+  // 경로 구분자까지 검사해 /cart로 시작하는 다른 이름의 페이지가 차단되지 않게 한다.
   const requiresLogin =
     /^\/(cart|checkout|mypage)(\/|$)/.test(path) ||
     /^\/orders\/[^/]+\/complete\/?$/.test(path);
 
+  // 로그인 화면으로 보낼 때는 303을 사용해 원래 요청의 POST 본문을 다시 전송하지 않는다.
   // 홈과 상품 탐색은 로그인 없이도 이용할 수 있다.
   const response =
     requiresLogin && (error || !data?.claims?.sub)
@@ -47,8 +51,10 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
+// matcher는 프록시 실행 범위이고, 로그인 필요 여부는 requiresLogin에서 결정한다.
 export const config = {
   matcher: [
+    // 정적 리소스는 기본적으로 제외하고 아래 회원 전용 경로는 하위 주소까지 포함한다.
     "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2?)$).*)",
     "/cart/:path*",
     "/checkout/:path*",

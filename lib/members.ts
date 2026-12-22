@@ -1,35 +1,60 @@
+// 클라이언트 컴포넌트에서 DB 관련 코드를 직접 가져오는 것을 방지
 import "server-only";
+
+// 주문 및 주문 상품의 데이터 타입
 import type { OrderRow, OrderItemRow } from "@/types/db";
+
+// 회원 데이터 타입
 import type { Member } from "@/types/member";
+
+// PostgreSQL 연결 객체
 import { pool } from "./db";
 
+// 회원 ID(UUID)를 기준으로 회원 프로필 한 건 조회
+// 조회 결과가 없으면 undefined 반환
 export async function getMember(id: string): Promise<Member | undefined> {
+  // $1에 UUID를 별도로 바인딩하고, 탈퇴 여부는 조회 결과를 사용하는 인증 함수에서 판단한다.
   const result = await pool.query<Member>(
     "SELECT id, nickname, role, deleted_at, created_at FROM public.profiles WHERE id = $1",
     [id],
   );
+
+  // 조회 결과 배열에서 첫 번째 회원 정보 반환
   return result.rows[0];
 }
 
-// 회원 ID는 서버에서 인증한 값만 사용한다.
+// 로그인한 회원의 닉네임 수정
+// userId는 서버에서 인증한 회원 ID를 전달받아 사용
 export async function updateNickname(userId: string, nickname: string) {
+  // $1은 회원 ID, $2는 변경할 닉네임
+  // deleted_at IS NULL 조건으로 탈퇴 회원의 정보 수정 방지
   const result = await pool.query(
     "UPDATE public.profiles SET nickname = $2 WHERE id = $1 AND deleted_at IS NULL",
     [userId, nickname],
   );
+
+  // 수정된 데이터가 정확히 1건이면 true, 아니면 false 반환
   return result.rowCount === 1;
 }
 
-// 탈퇴와 장바구니 정리는 팀 DB에 정의된 함수에서 함께 처리한다.
+// 회원 탈퇴 처리 (Soft Delete)
+// DB에 정의된 soft_delete_account 함수를 호출하여
+// 탈퇴 일시 기록, 닉네임 변경, 장바구니 삭제 처리
 export async function withdrawMember(userId: string) {
   await pool.query("SELECT public.soft_delete_account($1)", [userId]);
 }
 
-// 마이페이지에서는 로그인한 회원의 주문만 조회한다.
+// 기존 OrderRow 타입에서 주문 요약에 필요한 속성만 추출
+// 주문 ID, 주문 상태, 총 결제 금액, 결제 일시
 type Summary = Pick<OrderRow, "id" | "status" | "total_amount" | "paid_at">;
+
+// 기존 OrderItemRow 타입에서 주문 상품에 필요한 속성만 추출
+// 상품명, 주문 당시 단가, 주문 수량
 type Item = Pick<OrderItemRow, "product_name" | "unit_price" | "quantity">;
 
+// 로그인한 회원의 전체 주문 내역 조회
 export async function getMemberOrders(userId: string) {
+  // Summary 타입에 대표 상품명과 주문 상품 항목 수를 추가
   const result = await pool.query<
     Summary & { first_name: string | null; count: number }
   >(
@@ -41,11 +66,23 @@ export async function getMemberOrders(userId: string) {
       GROUP BY o.id ORDER BY o.paid_at DESC, o.id DESC`,
     [userId],
   );
+
+  // 주문 상품이 없는 경우에도 주문은 남고 대표 상품명은 null, 항목 수는 0이 된다.
+  // LEFT JOIN은 주문과 주문 상품 테이블을 연결
+  // array_agg는 상품명을 배열로 묶고 첫 번째 상품명을 추출
+  // count는 주문별 상품 항목 수를 계산 (수량 합계와 다름)
+  // GROUP BY는 주문 ID를 기준으로 상품들을 하나의 주문으로 묶음
+  // ORDER BY DESC는 최근 결제한 주문부터 내림차순 정렬
+
+  // 전체 주문 목록을 배열로 반환
   return result.rows;
 }
 
+// 로그인한 회원의 특정 주문 상세 조회
 export async function getMemberOrder(userId: string, orderId: string) {
-  // 주문 당시 상품명과 단가를 사용해 상품 변경 후에도 내역을 유지한다.
+  // 주문 요약 정보에 배송받는 사람, 연락처, 주소, 상품 목록 추가
+  // 주문 당시 저장된 상품명과 단가를 사용하여
+  // 이후 상품 가격이 변경되어도 기존 주문 내역을 유지
   const result = await pool.query<
     Summary &
       Pick<OrderRow, "recipient_name" | "phone" | "address"> & { items: Item[] }
@@ -60,10 +97,20 @@ export async function getMemberOrder(userId: string, orderId: string) {
       WHERE o.user_id = $1 AND o.id = $2 GROUP BY o.id`,
     [userId, orderId],
   );
+
+  // json_build_object는 각 상품 정보를 JSON 객체로 생성
+  // json_agg는 여러 상품 객체를 하나의 배열로 묶음
+  // FILTER는 상품 정보가 없는 행을 배열에서 제외
+  // COALESCE는 상품 목록이 NULL이면 빈 배열로 대체
+  // 회원 ID와 주문 ID를 함께 검사하여 다른 회원의 주문 조회 방지
+
+  // 주문 정보가 존재하면 첫 번째 결과를 반환하고 없으면 null 반환
   return result.rows[0] ?? null;
 }
 
-// DB 함수가 소유자와 결제 상태를 재확인하고 재고를 복구한다.
+// 로그인한 회원의 주문 취소 처리
+// DB에 정의된 cancel_order 함수에서 주문 소유자와 결제 상태 확인
+// 결제 완료 상태인 주문만 취소하고 상품 재고 복구
 export async function cancelMemberOrder(userId: string, orderId: string) {
   await pool.query("SELECT public.cancel_order($1, $2)", [userId, orderId]);
 }
