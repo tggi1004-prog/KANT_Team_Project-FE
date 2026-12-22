@@ -15,6 +15,8 @@ export default async function UserMenu() {
 
   // 로그인한 회원이면 회원 정보 객체를 반환하고,
   // 비로그인 또는 탈퇴 회원이면 null 반환
+  await io();
+
   const member = await getCurrentUser();
 
   return (
