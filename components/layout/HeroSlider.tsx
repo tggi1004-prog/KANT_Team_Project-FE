@@ -8,28 +8,22 @@ import Image from "next/image";
 const SLIDES = [
   { src: "/images/hero/home.webp", alt: "아늑하게 꾸민 자취방", fit: "cover" },
   {
-    src: "/images/hero/coupon.webp",
-    alt: "깜짝 쿠폰 발급 안내",
-    fit: "contain",
-    bg: "#f8eae6",
-  },
-  {
     src: "/images/hero/christmas-sale.webp",
     alt: "크리스마스 빅세일 특가",
     fit: "contain",
-    bg: "#fcfbf8",
+    bg: "#f9e5d1",
   },
   {
     src: "/images/hero/kitchen-sale.webp",
     alt: "연말맞이 주방용품 반짝 세일",
     fit: "contain",
-    bg: "#f5f3ee",
+    bg: "#f9e5d1",
   },
   {
     src: "/images/hero/pet-sale.webp",
     alt: "실시간 인기템 반짝 세일",
     fit: "contain",
-    bg: "#e5b8bd",
+    bg: "#f9e5d1",
   },
 ];
 
