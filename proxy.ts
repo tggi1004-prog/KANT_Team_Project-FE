@@ -30,7 +30,7 @@ export async function proxy(request: NextRequest) {
   const { data, error } = await supabase.auth.getClaims();
   const path = request.nextUrl.pathname;
   const requiresLogin =
-    /^\/(cart|checkout|mypage)(\/|$)/.test(path) ||
+    /^\/(checkout|mypage)(\/|$)/.test(path) ||
     /^\/orders\/[^/]+\/complete\/?$/.test(path);
 
   // 홈과 상품 탐색은 로그인 없이도 이용할 수 있다.
