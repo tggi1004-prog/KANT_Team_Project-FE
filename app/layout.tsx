@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
+import { CartProvider } from "@/components/cart/CartProvider";
 
 const pretendard = localFont({
   src: "../fonts/PretendardVariable.woff2",
@@ -12,8 +13,8 @@ const pretendard = localFont({
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+    variable: "--font-geist-mono",
+    subsets: ["latin"],
 });
 
 const gmarketSans = localFont({
