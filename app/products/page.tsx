@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getProducts, PAGE_SIZE } from "@/lib/products";
 import type { ProductCategory } from "@/types/db";
 import type { ProductSort } from "@/types/product";
+import AddToCartButton from "@/components/cart/AddToCartButton";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -89,6 +90,7 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
             <div>{item.brand ?? item.store}</div>
             <div>{item.price.toLocaleString("ko-KR")}원</div>
             {item.stock === 0 && <div>품절</div>}
+            <AddToCartButton product={item} />
           </li>
         ))}
       </ul>

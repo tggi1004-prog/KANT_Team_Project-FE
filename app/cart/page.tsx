@@ -17,6 +17,9 @@ export default function CartPage() {
     carts.length > 0 && carts.every((item) => item.selected);
   const hasSelected = carts.some((item) => item.selected);
 
+  const totalCount = carts.length;
+  const selectedCount = carts.filter((item) => item.selected).length;
+
   return (
     <div className="max-w-6xl mx-auto p-8">
       <h1 className="text-2xl font-bold mb-6">장바구니</h1>
@@ -31,7 +34,7 @@ export default function CartPage() {
                 checked={isAllSelected}
                 onChange={toggleAll}
               />
-              전체 선택
+              전체 선택({selectedCount}/{totalCount})
             </label>
           </div>
           {/* 장바구니가 비어있으면 안내 문구, 있으면 목록 렌더링 */}

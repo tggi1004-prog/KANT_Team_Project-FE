@@ -3,27 +3,31 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { CartItem } from "@/types/cart";
-import type { ProductRow } from "@/types/db";
+import type { ProductCard } from "@/types/product";
 
 const CART_STORAGE_KEY = "cart";
 
 // 장바구니 상태 및 기능을 관리하는 훅 (CartProvider 내부 전용) -dy
 function useCartState() {
   const [carts, setCarts] = useState<CartItem[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   // 처음 한 번: 저장된 장바구니 불러오기
   useEffect(() => {
     const saved = localStorage.getItem(CART_STORAGE_KEY);
     if (saved) setCarts(JSON.parse(saved));
+    setIsLoaded(true);
   }, []);
 
   // 장바구니가 바뀔 때마다 저장
   useEffect(() => {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(carts));
-  }, [carts]);
+    if (isLoaded) {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(carts));
+    }
+  }, [carts, isLoaded]);
 
   // 상품을 장바구니에 추가하는 함수 -dy
-  function addToCart(product: ProductRow) {
+  function addToCart(product: ProductCard) {
     setCarts((prev) => {
       const existingItem = prev.find((cartitem) => product.id === cartitem.id);
       // 이미 담긴 상품이면 수량만 +1 (재고보다 많이 담기지 않도록 제한)
@@ -41,11 +45,11 @@ function useCartState() {
   }
 
   // id가 일치하는 항목만 제외하고 장바구니 갱신
-  function removeFromCart(id: ProductRow["id"]) {
+  function removeFromCart(id: ProductCard["id"]) {
     setCarts((prev) => prev.filter((cartitem) => id !== cartitem.id));
   }
 
-  function changeQuantity(id: ProductRow["id"], amount: number) {
+  function changeQuantity(id: ProductCard["id"], amount: number) {
     setCarts((prev) =>
       prev.map((cartitem) => {
         if (id !== cartitem.id) return cartitem;
@@ -61,7 +65,7 @@ function useCartState() {
     );
   }
 
-  function toggleSelected(id: ProductRow["id"]) {
+  function toggleSelected(id: ProductCard["id"]) {
     setCarts((prev) =>
       prev.map((cartitem) =>
         id === cartitem.id
