@@ -5,7 +5,6 @@ import UserMenu from "@/components/auth/UserMenu";
 
 const NAV = [
   { href: "/products", label: "상품" },
-  { href: "/search", label: "검색" },
   { href: "/cart", label: "장바구니" }, // CartBadge가 완성되면 이 링크 옆에 붙여요
 ];
 

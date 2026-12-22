@@ -54,6 +54,13 @@ export async function getProducts(
     values.push(options.category);
     where.push(`category = $${values.length}`);
   }
+  const keyword = options.q?.trim().slice(0, 50);
+  if (keyword) {
+    // %, _ 는 "아무 글자"라는 뜻이라, 글자 그대로 찾도록 앞에 \ 를 붙임
+    values.push(`%${keyword.replace(/[\\%_]/g, "\\$&")}%`);
+    const n = values.length;
+    where.push(`(name ILIKE $${n} OR array_to_string(tags, ' ') ILIKE $${n})`);
+  }
   const whereSql = where.join(" AND ");
 
   const listValues = [...values, PAGE_SIZE, (page - 1) * PAGE_SIZE];

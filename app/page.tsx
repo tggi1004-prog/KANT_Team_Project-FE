@@ -1,7 +1,10 @@
+import { getHomePackages } from "@/lib/packages";
+import { formatPrice } from "@/lib/format";
 import { Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
+import HeroSlider from "@/components/layout/HeroSlider";
+import SearchBox from "@/components/layout/SearchBox";
 import ProductCard from "@/components/product/ProductCard";
 import { getProducts } from "@/lib/products";
 import type { ProductSort } from "@/types/product";
@@ -10,7 +13,6 @@ const HOME_COUNT = 4;
 
 const SECTIONS: { title: string; sort: ProductSort }[] = [
   { title: "추천 꿀템", sort: "popular" },
-  { title: "신규 꿀템", sort: "latest" },
 ];
 
 export default function Home() {
@@ -18,15 +20,16 @@ export default function Home() {
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
       {/* 화면에는 보이지 않지만, 화면 읽기 프로그램과 검색 엔진이 읽는 제목 */}
       <h1 className="sr-only">방한칸 — 내 방 한 칸, 치수부터 예산까지</h1>
-      <section className="relative h-72 overflow-hidden rounded-xl bg-muted sm:h-96">
-        <Image
-          src="/images/hero/home.webp"
-          alt="방한칸 메인 이미지"
-          fill
-          preload
-          sizes="(min-width: 1152px) 1152px, 100vw"
-          className="object-cover"
-        />
+      <div className="mx-auto mb-6 max-w-xl">
+        <SearchBox />
+      </div>
+      <HeroSlider />
+
+      <section className="mt-10">
+        <h2 className="mb-4 font-title text-2xl text-primary">꿀템 패키지</h2>
+        <Suspense fallback={<p>불러오는 중…</p>}>
+          <PackageRow />
+        </Suspense>
       </section>
 
       {SECTIONS.map(({ title, sort }) => (
@@ -46,6 +49,31 @@ export default function Home() {
         </section>
       ))}
     </main>
+  );
+}
+
+async function PackageRow() {
+  await connection();
+  const packages = await getHomePackages();
+
+  if (packages.length === 0) {
+    return (
+      <p className="text-muted-foreground">아직 공개된 패키지가 없어요.</p>
+    );
+  }
+
+  return (
+    <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {packages.map((pkg) => (
+        <li key={pkg.id} className="rounded-xl border border-border bg-card p-4">
+          <h3 className="font-medium">{pkg.name}</h3>
+          <p className="font-bold">{formatPrice(pkg.total)}</p>
+          <p className="text-xs text-muted-foreground">
+            예산 {formatPrice(pkg.budget)}
+          </p>
+        </li>
+      ))}
+    </ul>
   );
 }
 
