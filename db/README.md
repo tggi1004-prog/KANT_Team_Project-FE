@@ -2,11 +2,11 @@
 
 처음 DB를 만지는 팀원을 위한 설명이에요. 이 폴더 파일은 3개예요.
 
-| 파일 | 내용 |
-|---|---|
-| `schema.sql` | 테이블 7개, 트리거, 함수, 보안 설정 |
-| `seed.sql` | 꿀템 50종 데이터 + 관리자 지정 템플릿 |
-| `README.md` | 이 문서 |
+| 파일         | 내용                                  |
+| ------------ | ------------------------------------- |
+| `schema.sql` | 테이블 7개, 트리거, 함수, 보안 설정   |
+| `seed.sql`   | 꿀템 50종 데이터 + 관리자 지정 템플릿 |
+| `README.md`  | 이 문서                               |
 
 (`descriptions_draft.py`는 seed.sql의 상품 설명을 만들 때 쓴 초안이에요. 실행할 필요 없어요.)
 
@@ -43,6 +43,7 @@
 4. **Table Editor**에서 `products`에 50줄이 있는지 확인
 
 **여러 번 실행해도 안전 = 같은 내용일 때**예요.
+
 - 같은 파일을 다시 실행하면 에러 없이 끝나요. 하지만 `schema.sql`은 이미 있는 테이블의 모양(칸·제약)을 바꾸지 않아요. 테이블 모양이 바뀐 새 버전을 받으면 **새 Supabase 프로젝트에서 처음부터** 실행하세요.
 - `seed.sql`을 다시 실행하면 상품 정보(이름·가격·설명 등)는 갱신하지만, **재고(stock)·판매 상태(sale_status)·등록일(created_at)은 그대로** 둬요.
 - 개발 중 데이터를 처음 상태로 되돌리려면 SQL Editor에서 아래를 실행한 뒤 `seed.sql`을 다시 실행하세요. **주문·장바구니·패키지가 모두 지워져요.**
@@ -117,15 +118,15 @@ $$;
 
 "부모 + `_items` 자식" 패턴 하나만 익히면 돼요.
 
-| 테이블 | 한 줄 설명 |
-|---|---|
-| `profiles` | 회원. 로그인 계정 1개당 1줄(자동 생성). 닉네임, role(user/admin), 탈퇴 시각 |
-| `products` | 꿀템 50종. 판매처·카테고리·가격·치수·재고·판매 상태(on_sale/hidden)·추천 영상(JSON). **품절 = stock 0** |
-| `cart_items` | 장바구니. (회원, 상품)당 1줄, 수량 1~99 |
-| `orders` | 주문 1건. 받는 사람·주소·합계·상태(paid/cancelled). 모의 결제라 만들자마자 paid |
-| `order_items` | 주문에 들어간 상품들. 주문할 때의 이름·가격을 복사해 둔 것 |
-| `packages` | 예산 패키지 1개. 공개(is_public)면 피드에 보임 |
-| `package_items` | 패키지에 들어간 상품과 수량. 가격은 저장하지 않고 항상 지금 가격으로 계산 |
+| 테이블          | 한 줄 설명                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------- |
+| `profiles`      | 회원. 로그인 계정 1개당 1줄(자동 생성). 닉네임, role(user/admin), 탈퇴 시각                             |
+| `products`      | 꿀템 50종. 판매처·카테고리·가격·치수·재고·판매 상태(on_sale/hidden)·추천 영상(JSON). **품절 = stock 0** |
+| `cart_items`    | 장바구니. (회원, 상품)당 1줄, 수량 1~99                                                                 |
+| `orders`        | 주문 1건. 받는 사람·주소·합계·상태(paid/cancelled). 모의 결제라 만들자마자 paid                         |
+| `order_items`   | 주문에 들어간 상품들. 주문할 때의 이름·가격을 복사해 둔 것                                              |
+| `packages`      | 예산 패키지 1개. 공개(is_public)면 피드에 보임                                                          |
+| `package_items` | 패키지에 들어간 상품과 수량. 가격은 저장하지 않고 항상 지금 가격으로 계산                               |
 
 ---
 
@@ -133,48 +134,50 @@ $$;
 
 모든 함수의 첫 번째 인자는 `p_user_id`예요. **반드시 서버에서 세션으로 확인한 `user.id`만** 넣으세요.
 
-| 함수 | 하는 일 | 돌려주는 값 |
-|---|---|---|
-| `create_order_from_cart(user_id, 받는사람, 연락처, 주소, 요청id, 화면합계, 패키지id)` | 내 장바구니로 주문 = 모의 결제 완료(paid), 주문한 상품을 장바구니에서 빼기 | 주문 id(uuid) |
-| `create_order(user_id, items_json, 받는사람, 연락처, 주소, 요청id, 패키지id, 화면합계)` | 장바구니 없이 바로 주문(패키지 바로 주문 등) | 주문 id |
-| `cancel_order(user_id, 주문id)` | 주문 취소(paid → cancelled) + 재고 복구 | true |
-| `soft_delete_account(user_id)` | 회원 탈퇴(닉네임 익명화, 장바구니 비움) | true |
-| `is_admin(user_id)` | 관리자인지 확인 | true/false |
-| `admin_dashboard_summary(user_id)` | 회원 수, 상품 수, 오늘 주문 수, 매출 | 1줄 |
-| `admin_store_compare(user_id)` | 판매처별 상품 수·평균 가격·평균 평점 | 여러 줄 |
+| 함수                                                                                    | 하는 일                                                                    | 돌려주는 값   |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------- |
+| `create_order_from_cart(user_id, 받는사람, 연락처, 주소, 요청id, 화면합계, 패키지id)`   | 내 장바구니로 주문 = 모의 결제 완료(paid), 주문한 상품을 장바구니에서 빼기 | 주문 id(uuid) |
+| `create_order(user_id, items_json, 받는사람, 연락처, 주소, 요청id, 패키지id, 화면합계)` | 장바구니 없이 바로 주문(패키지 바로 주문 등)                               | 주문 id       |
+| `cancel_order(user_id, 주문id)`                                                         | 주문 취소(paid → cancelled) + 재고 복구                                    | true          |
+| `soft_delete_account(user_id)`                                                          | 회원 탈퇴(닉네임 익명화, 장바구니 비움)                                    | true          |
+| `is_admin(user_id)`                                                                     | 관리자인지 확인                                                            | true/false    |
+| `admin_dashboard_summary(user_id)`                                                      | 회원 수, 상품 수, 오늘 주문 수, 매출                                       | 1줄           |
+| `admin_store_compare(user_id)`                                                          | 판매처별 상품 수·평균 가격·평균 평점                                       | 여러 줄       |
 
 함수가 알아서 지켜 주는 것: 가격은 DB에서 읽기, 같은 상품 수량 합치기(최대 99), 없는 상품·숨김 상품·재고 부족(품절) 상품이 있으면 주문 전체 실패, 화면 합계와 다르면 실패("가격이 바뀌었어요"), 같은 요청 id로 두 번 눌러도 주문 1건(두 번째는 에러 없이 같은 id), 재고 차감.
 
 ### 예시: 주문하기 (서버 액션, 한 번 호출로 끝)
 
 ```ts
-'use server';
-import { randomUUID } from 'node:crypto';
-import { createClient } from '@/lib/supabase/server'; // @supabase/ssr로 만든 서버용 클라이언트
-import { pool } from '@/lib/db';
+"use server";
+import { randomUUID } from "node:crypto";
+import { createClient } from "@/lib/supabase/server"; // @supabase/ssr로 만든 서버용 클라이언트
+import { pool } from "@/lib/db";
 
 export async function checkout(formData: FormData) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();   // ← user id는 여기서만 얻는다
-  if (!user) throw new Error('로그인이 필요해요');
+  const {
+    data: { user },
+  } = await supabase.auth.getUser(); // ← user id는 여기서만 얻는다
+  if (!user) throw new Error("로그인이 필요해요");
 
-  const requestId = String(formData.get('requestId') ?? randomUUID()); // 결제 화면 열 때 만든 값(중복 클릭 방지)
-  const shown = Number(formData.get('expectedTotal'));                 // 화면에 보여 준 합계
-  const expectedTotal = Number.isFinite(shown) ? shown : null;         // 숫자가 아니면 null(비교 안 함)
+  const requestId = String(formData.get("requestId") ?? randomUUID()); // 결제 화면 열 때 만든 값(중복 클릭 방지)
+  const shown = Number(formData.get("expectedTotal")); // 화면에 보여 준 합계
+  const expectedTotal = Number.isFinite(shown) ? shown : null; // 숫자가 아니면 null(비교 안 함)
 
   const result = await pool.query<{ order_id: string }>(
-    'select public.create_order_from_cart($1, $2, $3, $4, $5, $6) as order_id',
+    "select public.create_order_from_cart($1, $2, $3, $4, $5, $6) as order_id",
     [
       user.id,
-      String(formData.get('recipientName')),
-      String(formData.get('phone')),
-      String(formData.get('address')),
+      String(formData.get("recipientName")),
+      String(formData.get("phone")),
+      String(formData.get("address")),
       requestId,
       expectedTotal,
     ],
   );
 
-  return result.rows[0].order_id;   // 이미 결제 완료(paid) 상태예요
+  return result.rows[0].order_id; // 이미 결제 완료(paid) 상태예요
 }
 ```
 
@@ -254,15 +257,23 @@ const { total } = totalResult.rows[0];
 
 ```ts
 // 서버 컴포넌트: 렌더링 전에 서버에서 role 확인
-const { data: { user } } = await supabase.auth.getUser();
+const {
+  data: { user },
+} = await supabase.auth.getUser();
 const adminResult = await pool.query<{ ok: boolean }>(
-  'select public.is_admin($1) as ok',
+  "select public.is_admin($1) as ok",
   [user?.id ?? null],
 );
-if (!adminResult.rows[0].ok) notFound();   // 또는 redirect('/')
+if (!adminResult.rows[0].ok) notFound(); // 또는 redirect('/')
 
-const summary = (await pool.query('select * from public.admin_dashboard_summary($1)', [user!.id])).rows[0];
-const stores  = (await pool.query('select * from public.admin_store_compare($1)', [user!.id])).rows;
+const summary = (
+  await pool.query("select * from public.admin_dashboard_summary($1)", [
+    user!.id,
+  ])
+).rows[0];
+const stores = (
+  await pool.query("select * from public.admin_store_compare($1)", [user!.id])
+).rows;
 ```
 
 관리자 재고·상태 변경도 서버 액션에서 `is_admin` 확인 후 `update public.products set stock = ..., sale_status = ... where id = ...`로 해요.
@@ -271,9 +282,11 @@ const stores  = (await pool.query('select * from public.admin_store_compare($1)'
 ### 회원 탈퇴
 
 ```ts
-await pool.query('select public.soft_delete_account($1)', [user.id]);
+await pool.query("select public.soft_delete_account($1)", [user.id]);
 // 로그인 차단은 서비스 롤 키로 Admin API 호출 (서버 전용)
-await supabaseAdmin.auth.admin.updateUserById(user.id, { ban_duration: '876000h' });
+await supabaseAdmin.auth.admin.updateUserById(user.id, {
+  ban_duration: "876000h",
+});
 await supabase.auth.signOut();
 ```
 
@@ -289,3 +302,23 @@ await supabase.auth.signOut();
 - `package_items`: 가격 칸 없음. 패키지 합계는 지금 가격으로, 품절·판매 중단 상품은 빼고 계산.
 - 함수는 모두 첫 인자로 **`p_user_id`**를 받아요(auth.uid() 안 씀). `admin_brand_compare` → **`admin_store_compare`**.
 - jsonb는 `products.recommend_videos` 하나만 남았어요.
+
+import "server-only";
+import { pool } from "@/lib/db";
+import type { ProductRow } from "@/types/db";
+import type {
+GetProductsOptions,
+ProductCard,
+ProductSort,
+} from "@/types/product";
+
+export const Poage_SIZE = 12;
+
+// getProductById : 숨김(hidden) 템은 null, 품절(stock=0)은 그대로 반환
+export async function getProductById(id: string): Promise<ProductRow | null> {
+const { rows } = await pool.query<ProductRow>(
+`SELECT * FROM products WHERE id = $1 AND sale_status = 'on_sale'`,
+[id],
+);
+return rows[0] ?? null;
+}
