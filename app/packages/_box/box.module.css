@@ -70,14 +70,45 @@
   display: none;
 }
 
+.carton[data-ribbon] .tape {
+  width: 1.25rem;
+  background: linear-gradient(90deg, #8c1c26, #ab2430 30%, #c93a45 50%, #ab2430 70%, #8c1c26);
+  opacity: 1;
+}
+
+.bow {
+  position: absolute;
+  top: -0.85rem;
+  left: 50%;
+  width: 3.5rem;
+  height: 1.75rem;
+  translate: -50% 0;
+  fill: #ab2430;
+  stroke: #8c1c26;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 2px rgb(59 47 18 / 0.25));
+  pointer-events: none;
+}
+
+.knot {
+  fill: #8c1c26;
+}
+
+.carton[data-state="opening"] .bow,
+.carton[data-state="open"] .bow {
+  opacity: 0;
+  transform: translateY(-0.75rem) rotate(-12deg) scale(0.8);
+}
+
 .carton[data-state="open"] .flapLeft,
 .carton[data-state="opening"] .flapLeft {
-  transform: rotate(-20deg);
+  transform: rotate(-12deg);
 }
 
 .carton[data-state="open"] .flapRight,
 .carton[data-state="opening"] .flapRight {
-  transform: rotate(20deg);
+  transform: rotate(12deg);
 }
 
 .lid::before {
@@ -138,6 +169,12 @@
 
   .carton[data-state="opening"] .flap {
     transition-delay: 160ms;
+  }
+
+  .bow {
+    transition:
+      opacity 320ms ease-in,
+      transform 420ms cubic-bezier(0.3, 0.9, 0.3, 1.2);
   }
 
   .carton[data-state="opening"] .body {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { PackagePlus } from "lucide-react";
 import { cn } from "cn";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -24,7 +24,26 @@ function BoxCard({ pkg, viewer }: { pkg: PackageView; viewer: Viewer }) {
   const router = useRouter();
   const { paths } = useBox();
   const [opening, setOpening] = useState(false);
+  const pushTimer = useRef<number | undefined>(undefined);
   const href = paths.detail(pkg.id);
+
+  useLayoutEffect(
+    () => () => {
+      window.clearTimeout(pushTimer.current);
+      setOpening(false);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      window.clearTimeout(pushTimer.current);
+      setOpening(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   const open = (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || prefersReducedMotion()) return;
@@ -32,7 +51,7 @@ function BoxCard({ pkg, viewer }: { pkg: PackageView; viewer: Viewer }) {
     if (opening) return;
     setOpening(true);
     router.prefetch(href);
-    setTimeout(() => router.push(href), OPEN_DELAY);
+    pushTimer.current = window.setTimeout(() => router.push(href), OPEN_DELAY);
   };
 
   return (
@@ -46,7 +65,7 @@ function BoxCard({ pkg, viewer }: { pkg: PackageView; viewer: Viewer }) {
           !opening && s.lift,
         )}
       >
-        <Carton state={opening ? "opening" : "closed"}>
+        <Carton state={opening ? "opening" : "closed"} className="mt-[calc(10.5%-1.25rem)]" ribbon>
           <ShippingLabel pkg={pkg} />
         </Carton>
       </Link>
@@ -144,9 +163,9 @@ export function ListView({
     <div className="space-y-16">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="space-y-2">
-          <p className="text-sm font-bold text-[#a86f39]">이삿짐 상자로 받는 추천 패키지</p>
+          <p className="text-sm font-bold text-[#a86f39]">자취 꿀템을 한 상자에 담았어요</p>
           <h1 className="font-title text-3xl">추천 패키지</h1>
-          <p className="text-sm text-muted-foreground">마음에 드는 상자를 골라 테이프를 뜯어 보세요.</p>
+          <p className="text-sm text-muted-foreground">마음에 드는 상자를 열어 보세요. 필요 없는 물건은 빼 둘 수 있어요.</p>
         </div>
         <Link href={paths.create} className={boxLinkClass("kraft", "h-12 px-7")}>
           <PackagePlus />새 상자 싸기
@@ -158,7 +177,7 @@ export function ListView({
           <h2 id="official-title" className="text-xl font-bold">
             공식 추천
           </h2>
-          <p className="text-sm text-muted-foreground">방한칸이 직접 싼 상자예요.</p>
+          <p className="text-sm text-muted-foreground">방한칸이 직접 골라 담은 상자예요.</p>
         </div>
         <Shelf packages={official} viewer={viewer} empty="아직 방한칸이 싼 공식 상자가 없어요." />
       </section>
@@ -169,7 +188,7 @@ export function ListView({
             <h2 id="user-title" className="text-xl font-bold">
               사용자 추천
             </h2>
-            <p className="text-sm text-muted-foreground">먼저 자취한 사람들이 싸 둔 상자예요.</p>
+            <p className="text-sm text-muted-foreground">먼저 자취해 본 사람들이 꾸린 상자예요.</p>
           </div>
           <SortToggle value={sort} />
         </div>
