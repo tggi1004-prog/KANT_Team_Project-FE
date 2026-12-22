@@ -159,7 +159,7 @@
   }
 
   .lift:hover,
-  .lift:focus-visible {
+  .lift:has(:focus-visible) {
     transform: translateY(-4px) rotate(-0.6deg);
   }
 

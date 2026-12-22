@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
-import { PackagePlus } from "lucide-react";
+import { Check, PackagePlus } from "lucide-react";
 import { cn } from "cn";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { formatPrice } from "@/lib/format";
 import type { PackageSort, PackageView } from "@/types/package";
 import { useBox } from "./BoxContext";
-import { Carton, ShippingLabel } from "./Carton";
+import { Carton } from "./Carton";
 import { LikeControl } from "./LikeControl";
-import type { Viewer } from "./model";
-import { boxLinkClass } from "./ui";
+import { summarize, type Viewer } from "./model";
+import { ProductThumb, boxLinkClass } from "./ui";
 import s from "./box.module.css";
 
 const OPEN_DELAY = 520;
@@ -54,28 +55,111 @@ function BoxCard({ pkg, viewer }: { pkg: PackageView; viewer: Viewer }) {
     pushTimer.current = window.setTimeout(() => router.push(href), OPEN_DELAY);
   };
 
+  const { total } = summarize(pkg.lines);
+
   return (
-    <li className="flex flex-col gap-3">
+    <li className={cn("relative", !opening && s.lift)}>
       <Link
         href={href}
         onClick={open}
         aria-label={`${pkg.name} 상자 열기`}
-        className={cn(
-          "block rounded-[2rem] outline-none focus-visible:ring-4 focus-visible:ring-ring/50 focus-visible:ring-offset-4 focus-visible:ring-offset-background",
-          !opening && s.lift,
-        )}
+        className="absolute inset-0 rounded-[2rem] outline-none focus-visible:ring-4 focus-visible:ring-ring/50 focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+      />
+      <Carton
+        state={opening ? "opening" : "closed"}
+        className="pointer-events-none mt-[calc(10.5%-1.25rem)]"
+        ribbon
       >
-        <Carton state={opening ? "opening" : "closed"} className="mt-[calc(10.5%-1.25rem)]" ribbon>
-          <ShippingLabel pkg={pkg} />
-        </Carton>
-      </Link>
-      <div className="flex items-center justify-between gap-3 px-2">
-        <span className="text-xs font-semibold text-muted-foreground" aria-live="polite">
-          {opening ? "테이프를 뜯는 중…" : "눌러서 상자 열기"}
-        </span>
-        <LikeControl pkg={pkg} viewer={viewer} compact />
-      </div>
+        <div className={cn(s.label, "mt-5 space-y-3 p-4 text-left")}>
+          <h3 className="line-clamp-1 font-title text-lg leading-snug">{pkg.name}</h3>
+          <Blurb text={pkg.description} official={pkg.isOfficial} author={pkg.authorNickname} />
+          <div className="flex gap-1.5" aria-hidden>
+            {pkg.lines.slice(0, 5).map(({ product }) => (
+              <ProductThumb key={product.id} product={product} className="size-10 rounded-xl ring-1 ring-border" sizes="40px" />
+            ))}
+            {pkg.lines.length > 5 && (
+              <span className="grid size-10 place-items-center rounded-xl bg-muted text-xs font-bold text-muted-foreground">
+                +{pkg.lines.length - 5}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="pointer-events-auto">
+              <LikeControl pkg={pkg} viewer={viewer} compact />
+            </div>
+            <p className="text-xl font-extrabold tabular-nums">{formatPrice(total)}</p>
+          </div>
+        </div>
+      </Carton>
+      <span className="sr-only" aria-live="polite">
+        {opening ? "테이프를 뜯는 중…" : ""}
+      </span>
     </li>
+  );
+}
+
+function Byline({ official, author, spaced }: { official: boolean; author: string; spaced: boolean }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1 align-top font-bold whitespace-nowrap text-foreground", spaced && "ml-1")}>
+      by {official ? "방한칸" : author}
+      {official && (
+        <span role="img" aria-label="방한칸 공식" className="grid size-4 place-items-center rounded-full bg-primary text-white">
+          <Check className="size-3" strokeWidth={3} aria-hidden />
+        </span>
+      )}
+    </span>
+  );
+}
+
+function Blurb({ text, official, author }: { text: string; official: boolean; author: string }) {
+  const boxRef = useRef<HTMLParagraphElement>(null);
+  const probeRef = useRef<HTMLParagraphElement>(null);
+  const probeTextRef = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState(text);
+
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const probe = probeRef.current;
+    const probeText = probeTextRef.current;
+    if (!box || !probe || !probeText) return;
+    const chars = Array.from(text);
+    const fit = () => {
+      const limit = box.clientHeight + 1;
+      const fits = (n: number) => {
+        probeText.textContent = n === chars.length ? text : `${chars.slice(0, n).join("").trimEnd()}…`;
+        return probe.offsetHeight <= limit;
+      };
+      if (fits(chars.length)) return setShown(text);
+      let lo = 0;
+      let hi = chars.length - 1;
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (fits(mid)) lo = mid;
+        else hi = mid - 1;
+      }
+      setShown(lo === 0 ? "" : `${chars.slice(0, lo).join("").trimEnd()}…`);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [text]);
+
+  return (
+    <div className="relative">
+      <p ref={boxRef} className="h-10 overflow-hidden text-sm leading-5 text-muted-foreground">
+        {shown}
+        <Byline official={official} author={author} spaced={shown !== ""} />
+      </p>
+      <p
+        ref={probeRef}
+        aria-hidden
+        className="invisible absolute inset-x-0 top-0 text-sm leading-5"
+      >
+        <span ref={probeTextRef} />
+        <Byline official={official} author={author} spaced />
+      </p>
+    </div>
   );
 }
 
@@ -101,7 +185,7 @@ function EmptyShelf({ text, cta }: { text: string; cta?: boolean }) {
 function Shelf({ packages, viewer, empty, cta }: { packages: PackageView[]; viewer: Viewer; empty: string; cta?: boolean }) {
   if (packages.length === 0) return <EmptyShelf text={empty} cta={cta} />;
   return (
-    <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2">
       {packages.map((p) => (
         <BoxCard key={p.id} pkg={p} viewer={viewer} />
       ))}
@@ -115,7 +199,7 @@ function SortToggle({ value }: { value: PackageSort }) {
   const params = useSearchParams();
   return (
     <ToggleGroup
-      aria-label="사용자 추천 정렬"
+      aria-label="유저 추천 정렬"
       value={[value]}
       onValueChange={(next) => {
         const sort = next[0];
@@ -175,7 +259,7 @@ export function ListView({
       <section aria-labelledby="official-title" className="space-y-6">
         <div className="space-y-1">
           <h2 id="official-title" className="text-xl font-bold">
-            공식 추천
+            방한칸 추천
           </h2>
           <p className="text-sm text-muted-foreground">방한칸이 직접 골라 담은 상자예요.</p>
         </div>
@@ -186,7 +270,7 @@ export function ListView({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <h2 id="user-title" className="text-xl font-bold">
-              사용자 추천
+              유저 추천
             </h2>
             <p className="text-sm text-muted-foreground">먼저 자취해 본 사람들이 꾸린 상자예요.</p>
           </div>
