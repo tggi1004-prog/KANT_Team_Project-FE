@@ -4,6 +4,21 @@ import BhBadge from "@/components/ui/common/BhBadge";
 import { formatPrice } from "@/lib/format";
 import type { ProductCard as ProductCardData } from "@/types/product";
 
+// 치수가 셋 다 있으면 "가로×깊이×높이 cm", 일부만 있으면 있는 값만 이름을 붙여 보여 줍니다.
+function formatSize({ width_cm, depth_cm, height_cm }: ProductCardData) {
+  if (width_cm !== null && depth_cm !== null && height_cm !== null) {
+    return `${width_cm}×${depth_cm}×${height_cm} cm`;
+  }
+
+  const parts = [
+    width_cm !== null && `가로 ${width_cm}`,
+    depth_cm !== null && `깊이 ${depth_cm}`,
+    height_cm !== null && `높이 ${height_cm}`,
+  ].filter(Boolean);
+
+  return parts.length > 0 ? `${parts.join(" · ")} cm` : "치수 정보 없음";
+}
+
 export default function ProductCard({ product }: { product: ProductCardData }) {
   const soldOut = product.stock === 0;
 
@@ -40,6 +55,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
         </p>
         <h3 className="line-clamp-2 text-sm font-medium">{product.name}</h3>
         <p className="font-bold">{formatPrice(product.price)}</p>
+        <p className="text-xs text-muted-foreground">{formatSize(product)}</p>
         {product.rating !== null && (
           <p className="text-xs text-muted-foreground">
             ★ {product.rating.toFixed(1)} ({product.review_count ?? 0})

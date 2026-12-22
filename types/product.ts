@@ -26,4 +26,5 @@ export type GetProductsOptions = {
   category?: ProductCategory;
   sort?: ProductSort;
   page?: number;
+  q?: string; // 검색어 (이름 + 태그)
 };

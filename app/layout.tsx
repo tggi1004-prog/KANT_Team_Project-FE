@@ -28,8 +28,8 @@ const gmarketSans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "자취 바구니",
-  description: "예산 안에서 담는 자취방 꿀템 장바구니",
+  title: "방한칸",
+  description: "내 방 한 칸, 치수부터 예산까지",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
