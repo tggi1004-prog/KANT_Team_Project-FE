@@ -21,16 +21,27 @@ export default function ProductPage({ params }: Props) {
     <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto w-full max-w-6xl px-6 py-10">
         {/* 현재 페이지의 위치 및 이전 페이지 이동 경로 */}
-        <nav aria-label="현재 위치" className="mb-8 flex items-center gap-3 text-sm text-muted-foreground">
-          <Link href="/" className="hover:underline">홈</Link>
+        <nav
+          aria-label="현재 위치"
+          className="mb-8 flex items-center gap-3 text-sm text-muted-foreground"
+        >
+          <Link href="/" className="hover:underline">
+            홈
+          </Link>
           <span>/</span>
-          <Link href="/products" className="hover:underline">상품 목록</Link>
+          <Link href="/products" className="hover:underline">
+            상품 목록
+          </Link>
           <span>/</span>
           <span className="font-semibold text-foreground">상품 상세</span>
         </nav>
 
         {/* DB에서 상품 정보를 조회하는 동안 로딩 문구 표시 */}
-        <Suspense fallback={<p className="py-20 text-center">상품 정보를 불러오는 중입니다.</p>}>
+        <Suspense
+          fallback={
+            <p className="py-20 text-center">상품 정보를 불러오는 중입니다.</p>
+          }
+        >
           <ProductDetail params={params} />
         </Suspense>
       </div>
@@ -68,7 +79,10 @@ async function ProductDetail({ params }: Props) {
 
       {/* 하단 상품 상세 정보 및 배송 안내 */}
       <section className="mt-14 border-t border-border pt-6">
-        <ProductDetailTabs description={product.description} videos={product.recommend_videos} />
+        <ProductDetailTabs
+          description={product.description}
+          videos={product.recommend_videos}
+        />
       </section>
     </div>
   );

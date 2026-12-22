@@ -1,69 +1,94 @@
-import Image from "next/image";
+import { getHomePackages } from "@/lib/packages";
+import { formatPrice } from "@/lib/format";
+import { Suspense } from "react";
+import Link from "next/link";
+import { connection } from "next/server";
+import HeroSlider from "@/components/layout/HeroSlider";
+import SearchBox from "@/components/layout/SearchBox";
+import ProductCard from "@/components/product/ProductCard";
+import { getProducts } from "@/lib/products";
+import type { ProductSort } from "@/types/product";
+
+const HOME_COUNT = 4;
+
+const SECTIONS: { title: string; sort: ProductSort }[] = [
+  { title: "추천 꿀템", sort: "popular" },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      {/* 화면에는 보이지 않지만, 화면 읽기 프로그램과 검색 엔진이 읽는 제목 */}
+      <h1 className="sr-only">방한칸 — 내 방 한 칸, 치수부터 예산까지</h1>
+      <div className="mx-auto mb-6 max-w-xl">
+        <SearchBox />
+      </div>
+      <HeroSlider />
+
+      <section className="mt-10">
+        <h2 className="mb-4 font-title text-2xl text-primary">꿀템 패키지</h2>
+        <Suspense fallback={<p>불러오는 중…</p>}>
+          <PackageRow />
+        </Suspense>
+      </section>
+
+      {SECTIONS.map(({ title, sort }) => (
+        <section key={sort} className="mt-10">
+          <div className="mb-4 flex items-baseline justify-between">
+            <h2 className="font-title text-2xl text-primary">{title}</h2>
+            <Link
+              href={`/products?sort=${sort}`}
+              className="text-sm text-muted-foreground hover:underline"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              더보기 ›
+            </Link>
+          </div>
+          <Suspense fallback={<p>불러오는 중…</p>}>
+            <ProductRow sort={sort} />
+          </Suspense>
+        </section>
+      ))}
+    </main>
+  );
+}
+
+async function PackageRow() {
+  await connection();
+  const packages = await getHomePackages();
+
+  if (packages.length === 0) {
+    return (
+      <p className="text-muted-foreground">아직 공개된 패키지가 없어요.</p>
+    );
+  }
+
+  return (
+    <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {packages.map((pkg) => (
+        <li key={pkg.id} className="rounded-xl border border-border bg-card p-4">
+          <h3 className="font-medium">{pkg.name}</h3>
+          <p className="font-bold">{formatPrice(pkg.total)}</p>
+          <p className="text-xs text-muted-foreground">
+            예산 {formatPrice(pkg.budget)}
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function ProductRow({ sort }: { sort: ProductSort }) {
+  // 빌드할 때가 아니라 접속할 때마다 DB를 읽어, 바뀐 꿀템이 바로 보이게 합니다.
+  await connection();
+  const { items } = await getProducts({ sort });
+
+  return (
+    <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {items.slice(0, HOME_COUNT).map((item) => (
+        <li key={item.id}>
+          <ProductCard product={item} />
+        </li>
+      ))}
+    </ul>
   );
 }
