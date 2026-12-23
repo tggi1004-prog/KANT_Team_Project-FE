@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import UserMenu from "@/components/auth/UserMenu";
+import styles from "./Header.module.css";
 
 const NAV = [
   { href: "/products", label: "상품" },
@@ -28,6 +29,21 @@ export default function Header() {
             aria-label="주 메뉴"
             className="flex items-center text-sm font-medium sm:gap-1"
           >
+            <Link
+              href="/packages"
+              className={`${styles.menuLink} flex items-center rounded-lg px-2 py-1.5 transition-colors hover:bg-muted sm:px-3 sm:py-1`}
+            >
+              <span className="block -translate-y-0.5 sm:-translate-y-0.75">
+                <Image
+                  src="/images/packages/menu.webp"
+                  alt="자취꿀템 추천 패키지"
+                  width={400}
+                  height={168}
+                  sizes="80px"
+                  className={`${styles.menuArt} h-6 w-auto sm:h-7`}
+                />
+              </span>
+            </Link>
             {NAV.map((item) => (
               <Link
                 key={item.href}
