@@ -49,6 +49,10 @@ function useCartState() {
     setCarts((prev) => prev.filter((cartitem) => id !== cartitem.id));
   }
 
+  function removeSelected() {
+    setCarts((prev) => prev.filter((cartitem) => !cartitem.selected));
+  }
+
   function changeQuantity(id: ProductCard["id"], amount: number) {
     setCarts((prev) =>
       prev.map((cartitem) => {
@@ -96,6 +100,7 @@ function useCartState() {
     toggleSelected,
     selectedTotal,
     toggleAll,
+    removeSelected,
   };
 }
 

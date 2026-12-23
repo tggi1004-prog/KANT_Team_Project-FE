@@ -33,7 +33,7 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   // 경로 구분자까지 검사해 /cart로 시작하는 다른 이름의 페이지가 차단되지 않게 한다.
   const requiresLogin =
-    /^\/(cart|checkout|mypage)(\/|$)/.test(path) ||
+    /^\/(checkout|mypage)(\/|$)/.test(path) ||
     /^\/orders\/[^/]+\/complete\/?$/.test(path);
 
   // 로그인 화면으로 보낼 때는 303을 사용해 원래 요청의 POST 본문을 다시 전송하지 않는다.
