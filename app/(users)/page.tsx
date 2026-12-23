@@ -1,4 +1,4 @@
-import { BoxCard } from "@/app/packages/_box/ListView";
+import { BoxCard } from "@/app/(users)/packages/_box/ListView";
 import { listHomePackages } from "@/lib/package-queries";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -28,7 +28,10 @@ export default function Home() {
       <section className="mt-10">
         <div className="mb-4 flex items-baseline justify-between">
           <h2 className="font-title text-2xl text-primary">꿀템 패키지</h2>
-          <Link href="/packages" className="text-sm text-muted-foreground hover:underline">
+          <Link
+            href="/packages"
+            className="text-sm text-muted-foreground hover:underline"
+          >
             더보기 ›
           </Link>
         </div>
