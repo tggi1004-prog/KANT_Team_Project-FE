@@ -94,7 +94,7 @@ export default function ProductVideo({ videos, description }: Props) {
             <div
               className={`mx-auto w-full overflow-hidden rounded-xl bg-black ${
                 video.platform === "youtube_shorts"
-                  ? "aspect-[9/16] max-w-72"
+                  ? "aspect-9/16 max-w-72"
                   : "aspect-video"
               }`}
             >

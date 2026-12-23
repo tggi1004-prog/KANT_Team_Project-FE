@@ -28,7 +28,7 @@ export default async function UserMenu() {
       {member ? (
         <>
           {/* 로그인 상태일 경우 마이페이지 이동 링크 표시 */}
-          <Link href="/mypage" className="text-teal-800 hover:underline">
+          <Link href="/mypage" className="text-primary hover:underline">
             {member.nickname} 님
           </Link>
 
