@@ -29,7 +29,7 @@ export default function CartPage() {
   const shown = rate > 100 ? 100 : rate;
 
   return (
-    <div>
+    <div className="flex-1 flex flex-col">
       <div className="max-w-6xl mx-auto p-8 ">
         <h1 className="text-4xl font-bold  text-primary">장바구니</h1>
         <p className="mt-1 text-sm font-bold text-primary">
@@ -48,7 +48,11 @@ export default function CartPage() {
                 />
                 전체 선택({selectedCount}/{totalCount})
               </label>
-              <button type="button" onClick={removeSelected}>
+              <button
+                type="button"
+                onClick={removeSelected}
+                className="underline text-sm"
+              >
                 선택 삭제
               </button>
             </div>
@@ -56,7 +60,7 @@ export default function CartPage() {
             {carts.length === 0 ? (
               <p>장바구니가 비어있습니다</p>
             ) : (
-              <div className="max-h-96 overflow-y-auto pr-5">
+              <div className="max-h-96 overflow-y-auto pr-5 font-semibold">
                 {/* 상품 하나씩 반복 렌더링 */}
                 {carts.map((item) => (
                   <div
@@ -76,7 +80,7 @@ export default function CartPage() {
                           src={item.image_url}
                           alt={item.name}
                           fill
-                          className="object-cover mix-blend-multiply"
+                          className="object-cover"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
@@ -84,7 +88,12 @@ export default function CartPage() {
                         </div>
                       )}
                     </div>
-                    <span className="flex-1">{item.name}</span>
+                    <Link
+                      href={`/products/${item.id}`}
+                      className="flex-1 hover:underline"
+                    >
+                      {item.name}
+                    </Link>
                     <div className="flex items-center gap-2 border border-border rounded-2xl px-4 py-1">
                       <button onClick={() => changeQuantity(item.id, -1)}>
                         -
@@ -179,11 +188,11 @@ export default function CartPage() {
         </div>
       </div>
       <Image
-        src="/images/ui/cart-decor.webp"
+        src="/images/ui/cart.webp"
         alt="장식 이미지"
         width={2172}
         height={260}
-        className="w-full h-auto"
+        className="w-full h-auto mt-auto mix-blend-multiply"
       />
     </div>
   );
