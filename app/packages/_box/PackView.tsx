@@ -44,6 +44,55 @@ import s from "./box.module.css";
 
 type Category = ProductCategory | "all";
 
+const CLOSE_MS = 1000;
+const REVEAL_GAP = 24;
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function waitFor(ms: number) {
+  return new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
+
+function waitScroll(target: Window | HTMLElement) {
+  return new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, 700);
+    target.addEventListener(
+      "scrollend",
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+  });
+}
+
+async function revealBox(zone: HTMLElement) {
+  const waits: Promise<void>[] = [];
+  const rect = zone.getBoundingClientRect();
+  let top = rect.top;
+  const column = document.getElementById("packing-box");
+  if (column && column.scrollHeight > column.clientHeight + 1) {
+    const next = Math.max(0, Math.min(zone.offsetTop - REVEAL_GAP, column.scrollHeight - column.clientHeight));
+    if (Math.abs(next - column.scrollTop) > 1) {
+      top -= next - column.scrollTop;
+      waits.push(waitScroll(column));
+      column.scrollTo({ top: next, behavior: "smooth" });
+    }
+  }
+  const header = [...document.querySelectorAll("header")].find((h) => ["sticky", "fixed"].includes(getComputedStyle(h).position));
+  const topEdge = (header?.getBoundingClientRect().bottom ?? 0) + REVEAL_GAP;
+  const bar = document.querySelector<HTMLElement>('a[href="#packing-box"]');
+  const bottomEdge = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect().top - 8 : window.innerHeight;
+  if (top < topEdge || top + rect.height > bottomEdge) {
+    waits.push(waitScroll(window));
+    window.scrollBy({ top: top - topEdge, behavior: "smooth" });
+  }
+  await Promise.all(waits);
+}
+
 const CATEGORY_OPTIONS: [Category, string][] = [["all", "전체"], ...CATEGORIES.map((c) => [c, CATEGORY_LABELS[c]] as [Category, string])];
 
 function useCatalog(products: PackageProduct[]) {
@@ -182,16 +231,21 @@ export function PackView({
   const [error, setError] = useState<string | null>(null);
   const [triedSubmit, setTriedSubmit] = useState(false);
   const [sealedId, setSealedId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [pending, startTransition] = useTransition();
   const nameRef = useRef<HTMLInputElement>(null);
+  const zoneRef = useRef<HTMLDivElement>(null);
+  const savingRef = useRef(false);
 
   const lines = linesOf(draft.qty, products);
   const problem = draftProblem(draft, products);
   const summary = summarizeLines(lines);
-  const cartonState: CartonState = sealedId ? "sealing" : "open";
+  const cartonState: CartonState = sealedId ? "sealed" : closing ? "sealing" : "open";
+  const busy = pending || saving;
 
   const add = (p: PackageProduct) => {
-    if (unavailableReason(p)) return;
+    if (busy || unavailableReason(p)) return;
     const already = draft.qty[p.id] ?? 0;
     if (!already && lines.length >= PACKAGE_LIMITS.kindsMax) {
       setAnnounce(`한 패키지에는 ${PACKAGE_LIMITS.kindsMax}종까지 담을 수 있어요.`);
@@ -219,6 +273,7 @@ export function PackView({
   };
 
   const submit = () => {
+    if (savingRef.current) return;
     setTriedSubmit(true);
     setError(null);
     if (!viewer) {
@@ -226,16 +281,25 @@ export function PackView({
       return;
     }
     if (problem) return;
+    const input = toInput(draft);
+    const reduce = prefersReducedMotion();
+    savingRef.current = true;
+    setSaving(true);
     startTransition(async () => {
-      const input = toInput(draft);
-      const result = editing ? await actions.update(editing.id, input) : await actions.create(input);
-      if (!result.ok) {
-        if (result.code === "unauthenticated") setNeedLogin(true);
-        else setError(result.message);
+      if (!reduce && zoneRef.current) await revealBox(zoneRef.current);
+      setClosing(true);
+      const save = (editing ? actions.update(editing.id, input) : actions.create(input)).catch(() => null);
+      const [result] = await Promise.all([save, reduce ? null : waitFor(CLOSE_MS)]);
+      if (!result || !result.ok) {
+        savingRef.current = false;
+        setSaving(false);
+        setClosing(false);
+        if (result?.code === "unauthenticated") setNeedLogin(true);
+        else setError(result?.message ?? "저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
         return;
       }
       setSealedId(result.data.id);
-      window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
     });
   };
 
@@ -271,8 +335,9 @@ export function PackView({
           )}
         >
           <div
+            ref={zoneRef}
             onDragOver={(e) => {
-              if (sealedId) return;
+              if (sealedId || busy) return;
               e.preventDefault();
               setDragOver(true);
             }}
@@ -280,7 +345,7 @@ export function PackView({
             onDrop={onDrop}
             className={cn("mt-14 rounded-[2rem] transition-shadow", dragOver && "ring-4 ring-ring/60 ring-offset-4 ring-offset-background")}
           >
-            <Carton state={cartonState}>
+            <Carton state={cartonState} ribbon>
               <div key={bump} className={bump && !sealedId ? s.bump : undefined}>
                 {sealedId ? (
                   <SealedLabel draft={draft} path={paths.detail(sealedId)} total={summary.total} kinds={summary.kindCount} count={summary.itemCount} />
@@ -417,9 +482,9 @@ export function PackView({
                   {error ?? problem}
                 </p>
               )}
-              <BoxButton type="submit" tone="kraft" className="h-12 w-full text-base" aria-busy={pending} disabled={pending}>
+              <BoxButton type="submit" tone="kraft" className="h-12 w-full text-base" aria-busy={busy} disabled={busy}>
                 <Check />
-                {pending ? (editing ? "수정하는 중…" : "공개하는 중…") : editing ? "수정하기" : "패키지 공개하기"}
+                {busy ? (editing ? "수정하는 중…" : "완성하는 중…") : editing ? "수정하기" : "패키지 완성하기"}
               </BoxButton>
               {editing && (
                 <div className="flex justify-center border-t border-dashed border-border pt-5">
