@@ -86,11 +86,18 @@ export default function ProductVideo({ videos, description }: Props) {
       {/* 추천 영상이 여러 개인 경우 반복하여 표시 */}
       <div className="flex flex-col gap-10">
         {playableVideos.map((video) => (
-          <article key={video.url} className="grid items-center gap-6 md:grid-cols-2">
+          <article
+            key={video.url}
+            className="grid items-center gap-6 md:grid-cols-2"
+          >
             {/* 일반 영상과 쇼츠의 화면 비율을 구분 */}
-            <div className={`mx-auto w-full overflow-hidden rounded-xl bg-black ${
-              video.platform === "youtube_shorts" ? "aspect-[9/16] max-w-72" : "aspect-video"
-            }`}>
+            <div
+              className={`mx-auto w-full overflow-hidden rounded-xl bg-black ${
+                video.platform === "youtube_shorts"
+                  ? "aspect-[9/16] max-w-72"
+                  : "aspect-video"
+              }`}
+            >
               {/* 유튜브 영상 재생 영역 */}
               <iframe
                 src={`https://www.youtube-nocookie.com/embed/${video.videoId}`}
@@ -106,7 +113,9 @@ export default function ProductVideo({ videos, description }: Props) {
             <div className="flex min-w-0 flex-col items-start gap-4">
               {/* 영상 플랫폼 구분 */}
               <span className="rounded-md bg-muted px-3 py-1 text-sm font-semibold text-secondary">
-                {video.platform === "youtube_shorts" ? "YouTube Shorts" : "YouTube"}
+                {video.platform === "youtube_shorts"
+                  ? "YouTube Shorts"
+                  : "YouTube"}
               </span>
 
               {/* 영상 제목 */}
@@ -117,18 +126,28 @@ export default function ProductVideo({ videos, description }: Props) {
               {/* 영상을 제작한 채널 이름 */}
               <p className="text-muted-foreground">
                 채널명{" "}
-                <span className="font-semibold text-foreground">{video.channel || "채널 정보 없음"}</span>
+                <span className="font-semibold text-foreground">
+                  {video.channel || "채널 정보 없음"}
+                </span>
               </p>
 
               {/* 상품 추천 영상 원본 주소 */}
-              <a href={video.url} target="_blank" rel="noopener noreferrer"
-                className="max-w-full break-all text-sm text-primary underline underline-offset-4">
+              <a
+                href={video.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="max-w-full break-all text-sm text-primary underline underline-offset-4"
+              >
                 {video.url}
               </a>
 
               {/* 외부 유튜브 페이지로 이동 */}
-              <a href={video.url} target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-md bg-secondary px-5 py-3 font-semibold text-secondary-foreground hover:bg-secondary/90">
+              <a
+                href={video.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-md bg-secondary px-5 py-3 font-semibold text-secondary-foreground hover:bg-secondary/90"
+              >
                 유튜브에서 보기
                 <ExternalLink size={17} />
               </a>
