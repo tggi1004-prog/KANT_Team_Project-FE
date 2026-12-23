@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
-import { Check, PackagePlus } from "lucide-react";
+import { PackagePlus } from "lucide-react";
 import { cn } from "cn";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { formatPrice } from "@/lib/format";
@@ -12,7 +12,7 @@ import { useBox } from "./BoxContext";
 import { Carton } from "./Carton";
 import { LikeControl } from "./LikeControl";
 import { summarize, type Viewer } from "./model";
-import { ProductThumb, boxLinkClass } from "./ui";
+import { Byline, ProductThumb, boxLinkClass } from "./ui";
 import s from "./box.module.css";
 
 const OPEN_DELAY = 520;
@@ -98,19 +98,6 @@ function BoxCard({ pkg, viewer }: { pkg: PackageView; viewer: Viewer }) {
   );
 }
 
-function Byline({ official, author, spaced }: { official: boolean; author: string; spaced: boolean }) {
-  return (
-    <span className={cn("inline-flex items-center gap-1 align-top font-bold whitespace-nowrap text-foreground", spaced && "ml-1")}>
-      by {official ? "방한칸" : author}
-      {official && (
-        <span role="img" aria-label="방한칸 공식" className="grid size-4 place-items-center rounded-full bg-primary text-white">
-          <Check className="size-3" strokeWidth={3} aria-hidden />
-        </span>
-      )}
-    </span>
-  );
-}
-
 function Blurb({ text, official, author }: { text: string; official: boolean; author: string }) {
   const boxRef = useRef<HTMLParagraphElement>(null);
   const probeRef = useRef<HTMLParagraphElement>(null);
@@ -174,7 +161,7 @@ function EmptyShelf({ text, cta }: { text: string; cta?: boolean }) {
         <p className="text-base font-semibold">{text}</p>
         {cta && (
           <Link href={paths.create} className={boxLinkClass("kraft")}>
-            <PackagePlus />첫 상자 싸기
+            <PackagePlus />첫 패키지 만들기
           </Link>
         )}
       </div>
@@ -252,7 +239,7 @@ export function ListView({
           <p className="text-sm text-muted-foreground">마음에 드는 상자를 열어 보세요. 필요 없는 물건은 빼 둘 수 있어요.</p>
         </div>
         <Link href={paths.create} className={boxLinkClass("kraft", "h-12 px-7")}>
-          <PackagePlus />새 상자 싸기
+          <PackagePlus />패키지 만들기
         </Link>
       </header>
 
@@ -263,7 +250,7 @@ export function ListView({
           </h2>
           <p className="text-sm text-muted-foreground">방한칸이 직접 골라 담은 상자예요.</p>
         </div>
-        <Shelf packages={official} viewer={viewer} empty="아직 방한칸이 싼 공식 상자가 없어요." />
+        <Shelf packages={official} viewer={viewer} empty="아직 방한칸이 만든 패키지가 없어요." />
       </section>
 
       <section aria-labelledby="user-title" className="space-y-6">
@@ -276,7 +263,7 @@ export function ListView({
           </div>
           <SortToggle value={sort} />
         </div>
-        <Shelf packages={users} viewer={viewer} empty="아직 공개된 상자가 없어요. 첫 상자를 싸 볼까요?" cta />
+        <Shelf packages={users} viewer={viewer} empty="아직 공개된 패키지가 없어요. 첫 패키지를 만들어 볼까요?" cta />
       </section>
     </div>
   );

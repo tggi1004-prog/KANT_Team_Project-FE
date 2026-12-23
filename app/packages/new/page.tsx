@@ -3,7 +3,7 @@ import { getPackageViewer, listPackageProducts } from "@/lib/package-queries";
 import { BoxFallback, BoxMain } from "../_box/Fallback";
 import { PackView } from "../_box/PackView";
 
-export const metadata = { title: "새 상자 싸기" };
+export const metadata = { title: "패키지 만들기" };
 
 async function Create() {
   const [viewer, products] = await Promise.all([getPackageViewer(), listPackageProducts()]);

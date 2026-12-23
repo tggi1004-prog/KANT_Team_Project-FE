@@ -28,7 +28,18 @@ import {
   type Viewer,
 } from "./model";
 import { NameExamples } from "./NameExamples";
-import { BoxButton, CopyLinkButton, KindBadge, ProductThumb, QtyStepper, Receipt, ReasonTag, boxLinkClass } from "./ui";
+import {
+  BoxButton,
+  CopyLinkButton,
+  KindBadge,
+  ProductThumb,
+  ProductTile,
+  QtyStepper,
+  Receipt,
+  ReasonTag,
+  boxLinkClass,
+  mutedActionClass,
+} from "./ui";
 import s from "./box.module.css";
 
 type Category = ProductCategory | "all";
@@ -65,7 +76,7 @@ function Shelf({
         <h2 id="shelf-title" className="text-xl font-bold">
           물건 고르기
         </h2>
-        <p className="text-sm text-muted-foreground">담기를 누르거나 상자로 끌어다 놓으세요.</p>
+        <p className="text-sm text-muted-foreground">담기를 누르거나 상자로 끌어 놓으세요.</p>
       </div>
       <div className="space-y-3">
         <div className="relative">
@@ -109,47 +120,35 @@ function Shelf({
             const reason = unavailableReason(p);
             const packed = draft.qty[p.id] ?? 0;
             return (
-              <li
+              <ProductTile
                 key={p.id}
+                product={p}
+                sizes="(min-width: 1280px) 180px, 45vw"
                 draggable={!reason}
                 onDragStart={(e) => {
                   e.dataTransfer.setData("text/plain", String(p.id));
                   e.dataTransfer.effectAllowed = "copy";
                 }}
-                className={cn(
-                  "flex flex-col gap-2.5 rounded-[1.75rem] bg-card p-3 shadow-sm ring-1 ring-border",
-                  packed > 0 && "ring-2 ring-[#b97f45]",
-                  !reason && "cursor-grab active:cursor-grabbing",
-                )}
-              >
-                <ProductThumb
-                  product={p}
-                  className={cn("aspect-square w-full rounded-[1.25rem] ring-1 ring-border/60", reason && "opacity-60 grayscale")}
-                  sizes="(min-width: 1280px) 180px, 45vw"
-                />
-                <div className="min-w-0 flex-1 space-y-1 px-1">
-                  {p.brand && <p className="text-[11px] font-semibold text-muted-foreground">{p.brand}</p>}
-                  <p className="line-clamp-2 text-sm font-semibold leading-snug">{p.name}</p>
-                  <p className="font-extrabold tabular-nums">{formatPrice(p.price)}</p>
-                  <ReasonTag product={p} />
-                </div>
-                <BoxButton
-                  tone={packed > 0 ? "soft" : "kraft"}
-                  disabled={!!reason}
-                  onClick={() => onAdd(p)}
-                  aria-label={reason ? `${p.name} ${reason === "sold_out" ? "품절" : "판매 중단"}이라 담을 수 없어요` : `${p.name} 상자에 담기${packed ? `, 지금 ${packed}개` : ""}`}
-                  className="h-10 w-full px-3 text-xs"
-                >
-                  {packed > 0 ? (
-                    <>
-                      <Plus />
-                      하나 더 · 담김 {packed}
-                    </>
-                  ) : (
-                    "상자에 담기"
-                  )}
-                </BoxButton>
-              </li>
+                className={cn(packed > 0 && "ring-2 ring-[#b97f45]", !reason && "cursor-grab active:cursor-grabbing")}
+                price={<p className="font-extrabold tabular-nums">{formatPrice(p.price)}</p>}
+                actions={
+                  <BoxButton
+                    tone={packed > 0 ? "kraftOutline" : "kraft"}
+                    disabled={!!reason}
+                    onClick={() => onAdd(p)}
+                    aria-label={reason ? `${p.name} ${reason === "sold_out" ? "품절" : "판매 중단"}이라 담을 수 없어요` : `${p.name} 담기${packed ? `, 지금 ${packed}개` : ""}`}
+                    className="h-10 w-full px-3 text-xs"
+                  >
+                    {packed > 0 ? (
+                      <>
+                        <Plus />더 담기 · {packed}개
+                      </>
+                    ) : (
+                      "담기"
+                    )}
+                  </BoxButton>
+                }
+              />
             );
           })}
         </ul>
@@ -195,7 +194,7 @@ export function PackView({
     if (unavailableReason(p)) return;
     const already = draft.qty[p.id] ?? 0;
     if (!already && lines.length >= PACKAGE_LIMITS.kindsMax) {
-      setAnnounce(`한 상자에는 ${PACKAGE_LIMITS.kindsMax}종까지 담을 수 있어요.`);
+      setAnnounce(`한 패키지에는 ${PACKAGE_LIMITS.kindsMax}종까지 담을 수 있어요.`);
       return;
     }
     setDraft((d) => ({ ...d, qty: withQty(d.qty, p.id, already + 1) }));
@@ -240,25 +239,37 @@ export function PackView({
     });
   };
 
-  const title = editing ? "상자 다시 싸기" : "새 상자 싸기";
+  const title = editing ? "패키지 수정하기" : "패키지 만들기";
 
   return (
     <div className="space-y-8">
       <Link href={editing ? paths.detail(editing.id) : paths.list} className={boxLinkClass("ghost", "-ml-4 h-10 px-4")}>
         <ArrowLeft />
-        {editing ? "상자로 돌아가기" : "상자 목록"}
+        {editing ? "패키지로 돌아가기" : "패키지 목록"}
       </Link>
-      <header className={cn("space-y-2", sealedId && "text-center")}>
-        <h1 className="font-title text-3xl">{sealedId ? (editing ? "다시 봉했어요" : "상자를 봉했어요") : title}</h1>
-        <p className="text-sm text-muted-foreground">
-          {sealedId
-            ? "송장이 붙었어요. 링크를 보내면 누구나 같은 상자를 열어 볼 수 있어요."
-            : "필요한 물건을 상자에 담고 테이프로 봉하면 공개돼요."}
-        </p>
-      </header>
 
-      <div className={cn(sealedId ? "mx-auto max-w-[460px]" : "grid gap-10 lg:grid-cols-[420px_minmax(0,1fr)] lg:gap-14")}>
-        <div id="packing-box" className={cn("min-w-0 scroll-mt-20 space-y-5 lg:sticky lg:top-20 lg:-mx-3 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-x-hidden lg:overflow-y-auto lg:px-3 lg:pb-6", !sealedId && "max-lg:order-2")}>
+      <div
+        className={cn(
+          sealedId
+            ? "mx-auto max-w-[460px] space-y-8"
+            : "grid gap-10 lg:grid-cols-[420px_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-0",
+        )}
+      >
+        <header className={cn("min-w-0 space-y-2", sealedId ? "text-center" : "lg:col-start-1 lg:row-start-1")}>
+          <h1 className="font-title text-3xl">{sealedId ? (editing ? "패키지를 수정했어요" : "패키지를 공개했어요") : title}</h1>
+          <p className="text-sm text-muted-foreground">
+            {sealedId
+              ? "링크를 보내면 누구나 같은 패키지를 볼 수 있어요."
+              : "상자에 물건을 담아 나만의 패키지를 만들어 보세요."}
+          </p>
+        </header>
+        <div
+          id="packing-box"
+          className={cn(
+            "min-w-0 scroll-mt-20 space-y-5 lg:sticky lg:top-20 lg:-mx-3 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-x-hidden lg:overflow-y-auto lg:px-3 lg:pb-6",
+            !sealedId && "max-lg:order-2 lg:col-start-1 lg:row-start-2",
+          )}
+        >
           <div
             onDragOver={(e) => {
               if (sealedId) return;
@@ -277,9 +288,9 @@ export function PackView({
                   <div className={cn(s.hole, "mt-5 min-h-40 rounded-[1.25rem] p-2.5")}>
                     {lines.length === 0 ? (
                       <p className="px-4 py-14 text-center text-sm font-semibold text-[#fffaf0]">
-                        빈 상자예요.
+                        아직 비어 있어요.
                         <br />
-                        물건을 담아 보세요.
+                        추천하는 꿀템을 담아 보세요.
                       </p>
                     ) : (
                       <ul className="space-y-2">
@@ -311,12 +322,12 @@ export function PackView({
                                 type="button"
                                 onClick={() => {
                                   setDraft((d) => ({ ...d, qty: withQty(d.qty, product.id, 0) }));
-                                  setAnnounce(`${product.name}을(를) 꺼냈어요.`);
+                                  setAnnounce(`${product.name}을(를) 뺐어요.`);
                                 }}
-                                aria-label={`${product.name} 꺼내기`}
-                                className="h-8 rounded-full px-3 text-xs font-bold text-secondary outline-none hover:bg-secondary/10 focus-visible:ring-3 focus-visible:ring-ring/40"
+                                aria-label={`${product.name} 빼기`}
+                                className={cn(mutedActionClass, "h-8 px-3")}
                               >
-                                꺼내기
+                                빼기
                               </button>
                             </div>
                           </li>
@@ -331,16 +342,16 @@ export function PackView({
           <p className="sr-only" aria-live="polite">
             {announce}
           </p>
-          <Receipt lines={lines} label={sealedId ? "봉한 상자" : "상자 안"} />
+          <Receipt lines={lines} label="담은 물건" />
 
           {sealedId ? (
             <div className="flex flex-wrap gap-2">
               <Link href={paths.detail(sealedId)} className={boxLinkClass("primary")}>
                 <PackageCheck />
-                공개된 상자 열어 보기
+                공개된 패키지 보기
               </Link>
               <Link href={paths.list} className={boxLinkClass("soft")}>
-                상자 목록
+                패키지 목록
               </Link>
             </div>
           ) : (
@@ -353,7 +364,7 @@ export function PackView({
             >
               <div className="space-y-2">
                 <Label htmlFor="box-name" className="px-1 font-bold">
-                  상자 이름
+                  패키지 이름
                 </Label>
                 <Input
                   ref={nameRef}
@@ -376,7 +387,7 @@ export function PackView({
                   value={draft.description}
                   onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))}
                   maxLength={PACKAGE_LIMITS.descriptionMax}
-                  placeholder="어떤 사람에게 맞는 상자인지 적어 주세요."
+                  placeholder="누구에게 추천하는지 적어 주세요."
                   className="min-h-24 rounded-[1.5rem] bg-background px-5 py-3 ring-1 ring-border"
                 />
               </div>
@@ -392,10 +403,9 @@ export function PackView({
                   <KindBadge official className="ml-auto" />
                 </label>
               )}
-              <p className="px-1 text-xs text-muted-foreground">등록하면 누구나 볼 수 있어요.</p>
               {needLogin && (
                 <p role="alert" className="rounded-[1.25rem] bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground">
-                  상자를 봉하려면{" "}
+                  패키지를 공개하려면{" "}
                   <Link href="/login" className="text-secondary underline underline-offset-2">
                     로그인
                   </Link>
@@ -409,7 +419,7 @@ export function PackView({
               )}
               <BoxButton type="submit" tone="kraft" className="h-12 w-full text-base" aria-busy={pending} disabled={pending}>
                 <Check />
-                {pending ? "테이프 붙이는 중…" : editing ? "다시 봉하기" : "테이프로 봉하고 공개하기"}
+                {pending ? (editing ? "수정하는 중…" : "공개하는 중…") : editing ? "수정하기" : "패키지 공개하기"}
               </BoxButton>
               {editing && (
                 <div className="flex justify-center border-t border-dashed border-border pt-5">
@@ -421,7 +431,7 @@ export function PackView({
         </div>
 
         {!sealedId && (
-          <div className="min-w-0 max-lg:order-1">
+          <div className="min-w-0 max-lg:order-1 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <Shelf products={products} draft={draft} onAdd={add} />
           </div>
         )}
@@ -433,7 +443,7 @@ export function PackView({
           className="fixed inset-x-4 bottom-4 z-30 flex items-center justify-between gap-3 rounded-full bg-foreground px-5 py-3 text-background shadow-xl outline-none focus-visible:ring-4 focus-visible:ring-ring/60 lg:hidden"
         >
           <span className="text-sm">
-            상자 안 <b className="tabular-nums">{summary.kindCount}종 {summary.itemCount}개</b>
+            담은 물건 <b className="tabular-nums">{summary.itemCount}개</b>
           </span>
           <span className="flex items-center gap-1.5 text-sm font-extrabold tabular-nums">
             {formatPrice(summary.total)}
@@ -461,7 +471,7 @@ function SealedLabel({
   return (
     <div className={cn(s.label, s.slapIn, "mt-5 space-y-3 p-5")}>
       <div className="flex items-center justify-between gap-2 border-b border-dashed border-border pb-2.5">
-        <span className="text-[11px] font-bold tracking-[0.2em] text-muted-foreground">송장 · 공개됨</span>
+        <span className="text-[11px] font-bold tracking-[0.2em] text-muted-foreground">공개됨</span>
         <KindBadge official={draft.isOfficial} />
       </div>
       <dl className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-y-2 text-sm">

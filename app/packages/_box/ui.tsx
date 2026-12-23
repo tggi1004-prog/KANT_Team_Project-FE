@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type ComponentProps } from "react";
+import Link from "next/link";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { Check, Heart, Link2, Minus, Plus } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
@@ -10,11 +11,12 @@ import { formatPrice } from "@/lib/format";
 import type { PackageLine, PackageProduct } from "@/types/package";
 import { reasonLabel, summarize } from "./model";
 
-type Tone = "primary" | "kraft" | "soft" | "ghost" | "danger";
+type Tone = "primary" | "kraft" | "kraftOutline" | "soft" | "ghost" | "danger";
 
 const TONES: Record<Tone, string> = {
   primary: "bg-primary text-primary-foreground hover:bg-primary/85 shadow-sm",
   kraft: "bg-[#b97f45] text-white hover:bg-[#a86f39] shadow-sm",
+  kraftOutline: "bg-card text-[#8a5a2b] ring-1 ring-[#b97f45] hover:bg-[#b97f45]/10",
   soft: "bg-card text-foreground ring-1 ring-border hover:bg-muted",
   ghost: "bg-transparent hover:bg-muted",
   danger: "bg-transparent text-destructive ring-1 ring-destructive/30 hover:bg-destructive/10",
@@ -153,29 +155,107 @@ export function ProductThumb({
   return (
     <span className={cn("relative block shrink-0 overflow-hidden bg-white", className)}>
       {product.image_url ? (
-        <Image src={product.image_url} alt="" fill sizes={sizes} className="object-contain p-1.5" draggable={false} />
+        <Image src={product.image_url} alt="" fill sizes={sizes} className="object-cover" draggable={false} />
       ) : null}
     </span>
   );
 }
 
-export function Receipt({ lines, label, className }: { lines: PackageLine[]; label: string; className?: string }) {
-  const { total, itemCount, kindCount } = summarize(lines);
+export function Receipt({
+  lines,
+  label,
+  className,
+  children,
+}: {
+  lines: PackageLine[];
+  label: string;
+  className?: string;
+  children?: ReactNode;
+}) {
+  const { total, itemCount } = summarize(lines);
   return (
-    <div
-      className={cn(
-        "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[1.75rem] bg-foreground px-6 py-4 text-background shadow-lg",
-        className,
-      )}
-      aria-live="polite"
-    >
-      <span className="text-sm">
-        {label} <b className="tabular-nums">{kindCount}종</b> · <b className="tabular-nums">{itemCount}개</b>
-      </span>
-      <span className="text-xl font-extrabold tabular-nums">합계 {formatPrice(total)}</span>
+    <div className={cn("space-y-3 rounded-[1.75rem] bg-foreground px-6 py-4 text-background shadow-lg", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1" aria-live="polite">
+        <span className="text-sm">
+          {label} <b className="tabular-nums">{itemCount}개</b>
+        </span>
+        <span className="text-xl font-extrabold tabular-nums">합계 {formatPrice(total)}</span>
+      </div>
+      {children}
     </div>
   );
 }
+
+export function Byline({ official, author, spaced }: { official: boolean; author: string; spaced: boolean }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1 align-top font-bold whitespace-nowrap text-foreground", spaced && "ml-1")}>
+      by {official ? "방한칸" : author}
+      {official && (
+        <span role="img" aria-label="방한칸 공식" className="grid size-4 place-items-center rounded-full bg-primary text-white">
+          <Check className="size-3" strokeWidth={3} aria-hidden />
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function ProductTile({
+  product,
+  href,
+  sizes,
+  price,
+  detail,
+  actions,
+  className,
+  ...props
+}: Omit<ComponentProps<"li">, "children"> & {
+  product: PackageProduct;
+  href?: string;
+  sizes: string;
+  price: ReactNode;
+  detail?: ReactNode;
+  actions: ReactNode;
+}) {
+  const blocked = reasonLabel(product) !== null;
+  const head = (
+    <>
+      <ProductThumb
+        product={product}
+        className={cn("aspect-square w-full rounded-[1.25rem] ring-1 ring-border/60", blocked && "opacity-60 grayscale")}
+        sizes={sizes}
+      />
+      <span className="mt-3 block space-y-1 px-1">
+        {product.brand && <span className="block text-[11px] font-semibold text-muted-foreground">{product.brand}</span>}
+        <span className={cn("line-clamp-2 text-sm font-semibold leading-snug", href && "group-hover/tile:underline")}>
+          {product.name}
+        </span>
+      </span>
+    </>
+  );
+  return (
+    <li className={cn("flex flex-col gap-3 rounded-[1.75rem] bg-card p-3 shadow-sm ring-1 ring-border", className)} {...props}>
+      {href ? (
+        <Link
+          href={href}
+          className="group/tile -m-1 block rounded-[1.5rem] p-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+        >
+          {head}
+        </Link>
+      ) : (
+        <div>{head}</div>
+      )}
+      <div className="-mt-2 min-w-0 flex-1 space-y-1 px-1">
+        {detail}
+        {price}
+        <ReasonTag product={product} />
+      </div>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">{actions}</div>
+    </li>
+  );
+}
+
+export const mutedActionClass =
+  "h-9 rounded-full px-3.5 text-xs font-bold text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40";
 
 export function CopyLinkButton({ path, className }: { path: string; className?: string }) {
   const [copied, setCopied] = useState(false);

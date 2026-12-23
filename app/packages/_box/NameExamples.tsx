@@ -35,7 +35,7 @@ export function NameExamples({ current, onPick }: { current: string; onPick: (na
         <ChevronDown className="ml-auto size-4 transition-transform group-open:rotate-180" />
       </summary>
       <div className="space-y-3 px-3 pb-3">
-        <p className="px-1 text-xs text-muted-foreground">고르면 이름 칸에 채워져요. 내 상자에 맞게 고쳐 쓰세요.</p>
+        <p className="px-1 text-xs text-muted-foreground">고르면 이름 칸에 채워져요. 내 패키지에 맞게 고쳐 쓰세요.</p>
         <ul className="grid gap-2.5 @md:grid-cols-2">
           {NAME_EXAMPLES.map((example) => (
             <li key={example.name}>

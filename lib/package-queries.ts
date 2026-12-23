@@ -13,7 +13,8 @@ import type {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const PRODUCT_COLUMNS = "id, store, brand, name, category, price, stock, sale_status, image_url";
+const PRODUCT_COLUMNS =
+  "id, store, brand, name, category, price, stock, sale_status, image_url, width_cm, depth_cm, height_cm, rating, review_count, tags";
 
 const VIEW_SELECT = `
   SELECT p.id, p.name, p.description, p.is_official, p.user_id, p.created_at, p.updated_at,
@@ -26,7 +27,9 @@ const VIEW_SELECT = `
                     'product', json_build_object(
                       'id', pd.id, 'store', pd.store, 'brand', pd.brand, 'name', pd.name,
                       'category', pd.category, 'price', pd.price, 'stock', pd.stock,
-                      'sale_status', pd.sale_status, 'image_url', pd.image_url))
+                      'sale_status', pd.sale_status, 'image_url', pd.image_url,
+                      'width_cm', pd.width_cm, 'depth_cm', pd.depth_cm, 'height_cm', pd.height_cm,
+                      'rating', pd.rating, 'review_count', pd.review_count, 'tags', pd.tags))
                   ORDER BY pd.category, pd.id)
              FROM public.package_items pi
              JOIN public.products pd ON pd.id = pi.product_id

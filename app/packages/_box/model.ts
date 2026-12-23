@@ -89,11 +89,11 @@ export function toInput(draft: Draft): PackageInput {
 }
 
 export function draftProblem(draft: Draft, products: PackageProduct[]): string | null {
-  if (!draft.name.trim()) return "상자 이름을 적어 주세요.";
+  if (!draft.name.trim()) return "패키지 이름을 적어 주세요.";
   const lines = linesOf(draft.qty, products);
   if (lines.length === 0) return "물건을 한 종류 이상 담아 주세요.";
   if (lines.length > PACKAGE_LIMITS.kindsMax) return `한 상자에는 ${PACKAGE_LIMITS.kindsMax}종까지 담을 수 있어요.`;
   const blocked = lines.find((l) => unavailableReason(l.product));
-  if (blocked) return `${blocked.product.name}은(는) ${reasonLabel(blocked.product)}이라 담을 수 없어요. 꺼내 주세요.`;
+  if (blocked) return `${blocked.product.name}은(는) ${reasonLabel(blocked.product)}이라 담을 수 없어요. 빼 주세요.`;
   return null;
 }

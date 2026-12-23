@@ -11,7 +11,8 @@ export type PackageProduct = Pick<
   | "stock"
   | "sale_status"
   | "image_url"
->;
+> &
+  Partial<Pick<ProductRow, "width_cm" | "depth_cm" | "height_cm" | "rating" | "review_count" | "tags">>;
 
 export type PackageLine = {
   product: PackageProduct;

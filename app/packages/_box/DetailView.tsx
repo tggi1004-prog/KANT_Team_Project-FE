@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, PackageOpen, PencilLine, RotateCcw, Undo2 } from "lucide-react";
+import { ArrowLeft, Check, PackageOpen, PencilLine, ShoppingCart, Undo2 } from "lucide-react";
 import { cn } from "cn";
+import { useCart } from "@/components/cart/CartProvider";
 import { formatPrice } from "@/lib/format";
 import { unavailableReason } from "@/lib/package-total";
-import type { PackageLine, PackageView } from "@/types/package";
+import type { PackageLine, PackageProduct, PackageView } from "@/types/package";
+import type { ProductCard } from "@/types/product";
 import { useBox } from "./BoxContext";
 import { Carton, type CartonState } from "./Carton";
 import { DeleteBoxButton } from "./DeleteBoxButton";
 import { LikeControl } from "./LikeControl";
 import { withQty, type Viewer } from "./model";
-import { BoxButton, CopyLinkButton, KindBadge, ProductThumb, QtyStepper, Receipt, ReasonTag, boxLinkClass } from "./ui";
+import { BoxButton, Byline, CopyLinkButton, ProductThumb, ProductTile, QtyStepper, Receipt, boxLinkClass, mutedActionClass } from "./ui";
 import s from "./box.module.css";
 
 function focusSoon(id: string) {
@@ -21,68 +23,64 @@ function focusSoon(id: string) {
 
 function useUnboxing() {
   const [state, setState] = useState<CartonState>("closed");
-  const [round, setRound] = useState(0);
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const t = setTimeout(() => setState("open"), reduce ? 0 : 180);
     return () => clearTimeout(t);
-  }, [round]);
+  }, []);
+  return state;
+}
+
+function toCartProduct(p: PackageProduct): ProductCard {
   return {
-    state,
-    round,
-    replay: () => {
-      setState("closed");
-      setRound((r) => r + 1);
-    },
+    id: p.id,
+    store: p.store,
+    brand: p.brand,
+    name: p.name,
+    category: p.category,
+    price: p.price,
+    stock: p.stock,
+    image_url: p.image_url,
+    width_cm: p.width_cm ?? null,
+    depth_cm: p.depth_cm ?? null,
+    height_cm: p.height_cm ?? null,
+    rating: p.rating ?? null,
+    review_count: p.review_count ?? null,
+    tags: p.tags ?? [],
   };
 }
 
-function ItemCard({
-  line,
-  index,
-  onQty,
-  onSetAside,
-}: {
-  line: PackageLine;
-  index: number;
-  onQty: (q: number) => void;
-  onSetAside: () => void;
-}) {
-  const { product, quantity } = line;
-  const blocked = unavailableReason(product) !== null;
+function AddToCart({ lines }: { lines: PackageLine[] }) {
+  const { addToCart } = useCart();
+  const [added, setAdded] = useState(false);
+  const ready = lines.filter((l) => l.quantity > 0 && !unavailableReason(l.product));
+  const count = ready.reduce((sum, l) => sum + l.quantity, 0);
+  const pill = "h-12 w-full rounded-full text-sm font-bold";
+
+  if (added) {
+    return (
+      <Link href="/cart" className={boxLinkClass("soft", cn(pill, "bg-background text-foreground"))}>
+        <Check />
+        담았어요 · 장바구니 보기
+      </Link>
+    );
+  }
   return (
-    <li
-      className={cn("flex flex-col gap-3 rounded-[1.75rem] bg-card p-3 shadow-sm ring-1 ring-border", s.popOut)}
-      style={{ ["--i" as string]: index }}
+    <BoxButton
+      tone="kraft"
+      className={pill}
+      disabled={count === 0}
+      onClick={() => {
+        for (const { product, quantity } of ready) {
+          const item = toCartProduct(product);
+          for (let i = 0; i < quantity; i++) addToCart(item);
+        }
+        setAdded(true);
+      }}
     >
-      <ProductThumb
-        product={product}
-        className={cn("aspect-square w-full rounded-[1.25rem] bg-white ring-1 ring-border/60", blocked && "opacity-60 grayscale")}
-        sizes="(min-width: 1024px) 220px, 45vw"
-      />
-      <div className="min-w-0 space-y-1 px-1">
-        {product.brand && <p className="text-[11px] font-semibold text-muted-foreground">{product.brand}</p>}
-        <p className="line-clamp-2 text-sm font-semibold leading-snug">{product.name}</p>
-        <p className="text-xs text-muted-foreground tabular-nums">
-          {formatPrice(product.price)} × {quantity}
-        </p>
-        <p className={cn("font-extrabold tabular-nums", blocked && "text-muted-foreground line-through")}>
-          {formatPrice(product.price * quantity)}
-        </p>
-        <ReasonTag product={product} />
-      </div>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-        <QtyStepper label={product.name} value={quantity} onChange={onQty} disabled={blocked} />
-        <button
-          id={`take-out-${product.id}`}
-          type="button"
-          onClick={onSetAside}
-          className="h-9 rounded-full px-3.5 text-xs font-bold text-secondary outline-none hover:bg-secondary/10 focus-visible:ring-3 focus-visible:ring-ring/40"
-        >
-          옆에 빼 두기
-        </button>
-      </div>
-    </li>
+      <ShoppingCart />
+      {count}개 장바구니에 담기
+    </BoxButton>
   );
 }
 
@@ -108,7 +106,7 @@ export function MissingBox({ deleted = false }: { deleted?: boolean }) {
 
 export function DetailView({ pkg, viewer }: { pkg: PackageView; viewer: Viewer }) {
   const { paths } = useBox();
-  const box = useUnboxing();
+  const boxState = useUnboxing();
   const [qty, setQty] = useState(() => Object.fromEntries(pkg.lines.map((l) => [l.product.id, l.quantity])));
   const [aside, setAside] = useState<Set<number>>(() => new Set());
 
@@ -129,22 +127,21 @@ export function DetailView({ pkg, viewer }: { pkg: PackageView; viewer: Viewer }
   const canDelete = viewer && (pkg.isMine || viewer.isAdmin);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 max-lg:pb-44">
       <Link href={paths.list} className={boxLinkClass("ghost", "-ml-4 h-10 px-4")}>
         <ArrowLeft />
-        상자 목록
+        패키지 목록
       </Link>
 
       <div className="grid gap-10 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-14">
         <div className="min-w-0 space-y-4 lg:sticky lg:top-20 lg:self-start">
-          <Carton state={box.state} className="mt-14">
+          <Carton state={boxState} className="mt-14" ribbon>
             <div className={cn(s.label, "mt-5 space-y-4 p-5")}>
-              <div className="flex flex-wrap items-center gap-2">
-                <KindBadge official={pkg.isOfficial} />
-                <span className="text-xs text-muted-foreground">보낸 사람 {pkg.authorNickname}</span>
-              </div>
               <h1 className="font-title text-2xl leading-snug">{pkg.name}</h1>
-              {pkg.description && <p className="text-sm leading-relaxed">{pkg.description}</p>}
+              <p className="text-sm leading-relaxed">
+                {pkg.description}
+                <Byline official={pkg.isOfficial} author={pkg.authorNickname} spaced={pkg.description !== ""} />
+              </p>
               <div className="flex flex-wrap gap-2">
                 <LikeControl pkg={pkg} viewer={viewer} />
                 <CopyLinkButton path={paths.detail(pkg.id)} />
@@ -154,7 +151,7 @@ export function DetailView({ pkg, viewer }: { pkg: PackageView; viewer: Viewer }
                   {pkg.isMine && (
                     <Link href={paths.edit(pkg.id)} className={boxLinkClass("soft", "h-10 px-5")}>
                       <PencilLine />
-                      상자 다시 싸기
+                      수정하기
                     </Link>
                   )}
                   {canDelete && <DeleteBoxButton id={pkg.id} name={pkg.name} />}
@@ -162,20 +159,18 @@ export function DetailView({ pkg, viewer }: { pkg: PackageView; viewer: Viewer }
               )}
             </div>
           </Carton>
-          <BoxButton tone="ghost" onClick={box.replay} className="h-10 px-4 text-muted-foreground">
-            <RotateCcw />
-            상자 다시 열기
-          </BoxButton>
-          <Receipt lines={inBox} label="상자 안" className="max-lg:fixed max-lg:inset-x-4 max-lg:bottom-4 max-lg:z-30" />
+          <Receipt lines={inBox} label="담긴 물건" className="max-lg:fixed max-lg:inset-x-4 max-lg:bottom-4 max-lg:z-30">
+            <AddToCart lines={inBox} />
+          </Receipt>
         </div>
 
         <div className="min-w-0 space-y-8">
           <div className="space-y-1">
             <h2 className="flex items-center gap-2 text-xl font-bold">
               <PackageOpen className="size-5 text-[#a86f39]" />
-              상자에서 꺼낸 물건
+              패키지 구성
             </h2>
-            <p className="text-sm text-muted-foreground">필요 없는 물건은 옆에 빼 두세요. 합계에서 빠지고 원래 상자는 그대로예요.</p>
+            <p className="text-sm text-muted-foreground">상자에 담긴 물건들 중 필요 없는 건 빼고 장바구니에 담을 수 있어요.</p>
           </div>
 
           {inBox.length === 0 ? (
@@ -183,23 +178,56 @@ export function DetailView({ pkg, viewer }: { pkg: PackageView; viewer: Viewer }
               상자가 비었어요. 아래에서 다시 넣을 수 있어요.
             </p>
           ) : (
-            <ul key={box.round} className={cn("grid grid-cols-2 gap-4 sm:grid-cols-3", box.state !== "open" && "invisible")}>
-              {inBox.map((line, i) => (
-                <ItemCard
-                  key={line.product.id}
-                  line={line}
-                  index={i}
-                  onQty={(q) => setQty((prev) => withQty(prev, line.product.id, Math.max(1, q)))}
-                  onSetAside={() => move(line.product.id, true)}
-                />
-              ))}
+            <ul className={cn("grid grid-cols-2 gap-4 sm:grid-cols-3", boxState !== "open" && "invisible")}>
+              {inBox.map(({ product, quantity }, i) => {
+                const blocked = unavailableReason(product) !== null;
+                return (
+                  <ProductTile
+                    key={product.id}
+                    product={product}
+                    href={`/products/${product.id}`}
+                    sizes="(min-width: 1024px) 220px, 45vw"
+                    className={s.popOut}
+                    style={{ ["--i" as string]: i }}
+                    detail={
+                      <p className="text-xs text-muted-foreground tabular-nums">
+                        {formatPrice(product.price)} × {quantity}
+                      </p>
+                    }
+                    price={
+                      <p className={cn("font-extrabold tabular-nums", blocked && "text-muted-foreground line-through")}>
+                        {formatPrice(product.price * quantity)}
+                      </p>
+                    }
+                    actions={
+                      <>
+                        <QtyStepper
+                          label={product.name}
+                          value={quantity}
+                          onChange={(q) => setQty((prev) => withQty(prev, product.id, Math.max(1, q)))}
+                          disabled={blocked}
+                        />
+                        <button
+                          id={`take-out-${product.id}`}
+                          type="button"
+                          onClick={() => move(product.id, true)}
+                          aria-label={`${product.name} 빼기`}
+                          className={mutedActionClass}
+                        >
+                          빼기
+                        </button>
+                      </>
+                    }
+                  />
+                );
+              })}
             </ul>
           )}
 
           {setAsideLines.length > 0 && (
             <section aria-labelledby="aside-title" className={cn(s.tray, "space-y-4 rounded-[2rem] bg-muted/50 p-5 ring-1 ring-border")}>
               <h2 id="aside-title" className="text-sm font-bold">
-                옆에 빼 둔 물건 · 합계에서 빠져요
+                뺀 물건
               </h2>
               <ul className="space-y-2">
                 {setAsideLines.map(({ product, quantity }) => (

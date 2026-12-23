@@ -5,7 +5,7 @@ import { BoxFallback, BoxMain } from "../../_box/Fallback";
 import { NotMine } from "../../_box/NotMine";
 import { PackView } from "../../_box/PackView";
 
-export const metadata = { title: "상자 다시 싸기" };
+export const metadata = { title: "패키지 수정하기" };
 
 async function Edit({ params }: { params: PageProps<"/packages/[id]/edit">["params"] }) {
   const { id } = await params;
