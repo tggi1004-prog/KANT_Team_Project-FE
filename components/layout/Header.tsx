@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import AdminMenu from "@/components/auth/AdminMenu";
 import UserMenu from "@/components/auth/UserMenu";
 import styles from "./Header.module.css";
 
@@ -24,11 +25,18 @@ export default function Header() {
             className="h-10 w-auto sm:h-12"
           />
         </Link>
-        <div className="flex items-center gap-2 whitespace-nowrap sm:gap-4">
+
+        <div className="flex items-center whitespace-nowrap">
           <nav
             aria-label="주 메뉴"
-            className="flex items-center text-sm font-medium sm:gap-1"
+            className="flex items-center text-sm font-medium"
           >
+            {/* 관리자 메뉴 */}
+            <Suspense fallback={null}>
+              <AdminMenu />
+            </Suspense>
+
+            {/* 패키지 메뉴 */}
             <Link
               href="/packages"
               className={`${styles.menuLink} flex items-center rounded-lg px-2 py-1.5 transition-colors hover:bg-muted sm:px-3 sm:py-1`}
@@ -44,6 +52,7 @@ export default function Header() {
                 />
               </span>
             </Link>
+
             {NAV.map((item) => (
               <Link
                 key={item.href}
@@ -54,6 +63,7 @@ export default function Header() {
               </Link>
             ))}
           </nav>
+
           {/* 로그인 정보를 읽는 동안에는 같은 너비의 빈 자리를 보여 줍니다. */}
           <Suspense fallback={<div className="w-10" />}>
             <UserMenu />
