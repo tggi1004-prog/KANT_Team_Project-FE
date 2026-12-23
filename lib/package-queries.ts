@@ -91,6 +91,18 @@ export async function listPackages(
   return rows.map((row) => toView(row, viewerId));
 }
 
+export async function listHomePackages(): Promise<PackageView[]> {
+  // TODO: 최근 14일 좋아요 수, 같으면 방한칸 추천 우선, 그다음 최신순으로 노출함
+  const { rows } = await pool.query<ViewRow>(
+    `${VIEW_SELECT}
+      WHERE p.is_public AND EXISTS (SELECT 1 FROM public.package_items pi WHERE pi.package_id = p.id)
+      ORDER BY p.created_at DESC, p.id DESC
+      LIMIT 4`,
+    [null],
+  );
+  return rows.map((row) => toView(row, null));
+}
+
 export async function getPackage(id: string, viewerId: string | null): Promise<PackageView | null> {
   if (!UUID.test(id)) return null;
   const { rows } = await pool.query<ViewRow>(

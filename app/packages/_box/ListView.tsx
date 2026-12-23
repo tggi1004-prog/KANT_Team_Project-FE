@@ -21,7 +21,7 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function BoxCard({ pkg, viewer }: { pkg: PackageView; viewer: Viewer }) {
+export function BoxCard({ pkg, viewer = null, compact = false }: { pkg: PackageView; viewer?: Viewer; compact?: boolean }) {
   const router = useRouter();
   const { paths } = useBox();
   const [opening, setOpening] = useState(false);
@@ -58,7 +58,7 @@ function BoxCard({ pkg, viewer }: { pkg: PackageView; viewer: Viewer }) {
   const { total } = summarize(pkg.lines);
 
   return (
-    <li className={cn("relative", !opening && s.lift)}>
+    <li className={cn("relative", compact && "flex flex-col", !opening && s.lift)}>
       <Link
         href={href}
         onClick={open}
@@ -67,29 +67,50 @@ function BoxCard({ pkg, viewer }: { pkg: PackageView; viewer: Viewer }) {
       />
       <Carton
         state={opening ? "opening" : "closed"}
-        className="pointer-events-none mt-[calc(10.5%-1.25rem)]"
+        className={cn("pointer-events-none mt-[calc(10.5%-1.25rem)]", compact && "flex flex-1 flex-col")}
+        bodyClassName={compact ? "flex flex-1 flex-col [&>div]:flex [&>div]:flex-1 [&>div]:flex-col" : undefined}
         ribbon
       >
-        <div className={cn(s.label, "mt-5 space-y-3 p-4 text-left")}>
-          <h3 className="line-clamp-1 font-title text-lg leading-snug">{pkg.name}</h3>
-          <Blurb text={pkg.description} official={pkg.isOfficial} author={pkg.authorNickname} />
-          <div className="flex gap-1.5" aria-hidden>
-            {pkg.lines.slice(0, 5).map(({ product }) => (
-              <ProductThumb key={product.id} product={product} className="size-10 rounded-xl ring-1 ring-border" sizes="40px" />
-            ))}
-            {pkg.lines.length > 5 && (
-              <span className="grid size-10 place-items-center rounded-xl bg-muted text-xs font-bold text-muted-foreground">
-                +{pkg.lines.length - 5}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <div className="pointer-events-auto">
-              <LikeControl pkg={pkg} viewer={viewer} compact />
+        {compact ? (
+          <div className={cn(s.label, "mt-3 flex flex-1 flex-col p-3 text-left")}>
+            <h3 className="line-clamp-2 font-title text-sm leading-snug sm:text-base">{pkg.name}</h3>
+            <p className="mt-1 flex min-w-0 text-xs">
+              <Byline official={pkg.isOfficial} author={pkg.authorNickname} spaced={false} truncate />
+            </p>
+            <div className="mt-auto flex gap-1 pt-3" aria-hidden>
+              {pkg.lines.slice(0, 4).map(({ product }, i) => (
+                <ProductThumb
+                  key={product.id}
+                  product={product}
+                  className={cn("size-8 rounded-full ring-1 ring-border lg:size-9", i === 3 && "max-lg:hidden")}
+                  sizes="36px"
+                />
+              ))}
             </div>
-            <p className="text-xl font-extrabold tabular-nums">{formatPrice(total)}</p>
+            <p className="mt-2 text-right text-base font-extrabold tabular-nums">{formatPrice(total)}</p>
           </div>
-        </div>
+        ) : (
+          <div className={cn(s.label, "mt-5 space-y-3 p-4 text-left")}>
+            <h3 className="line-clamp-1 font-title text-lg leading-snug">{pkg.name}</h3>
+            <Blurb text={pkg.description} official={pkg.isOfficial} author={pkg.authorNickname} />
+            <div className="flex gap-1.5" aria-hidden>
+              {pkg.lines.slice(0, 5).map(({ product }) => (
+                <ProductThumb key={product.id} product={product} className="size-10 rounded-xl ring-1 ring-border" sizes="40px" />
+              ))}
+              {pkg.lines.length > 5 && (
+                <span className="grid size-10 place-items-center rounded-xl bg-muted text-xs font-bold text-muted-foreground">
+                  +{pkg.lines.length - 5}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <div className="pointer-events-auto">
+                <LikeControl pkg={pkg} viewer={viewer} compact />
+              </div>
+              <p className="text-xl font-extrabold tabular-nums">{formatPrice(total)}</p>
+            </div>
+          </div>
+        )}
       </Carton>
       <span className="sr-only" aria-live="polite">
         {opening ? "테이프를 뜯는 중…" : ""}

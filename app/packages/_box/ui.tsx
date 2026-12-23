@@ -186,12 +186,25 @@ export function Receipt({
   );
 }
 
-export function Byline({ official, author, spaced }: { official: boolean; author: string; spaced: boolean }) {
+export function Byline({
+  official,
+  author,
+  spaced,
+  truncate = false,
+}: {
+  official: boolean;
+  author: string;
+  spaced: boolean;
+  truncate?: boolean;
+}) {
+  const name = `by ${official ? "방한칸" : author}`;
   return (
-    <span className={cn("inline-flex items-center gap-1 align-top font-bold whitespace-nowrap text-foreground", spaced && "ml-1")}>
-      by {official ? "방한칸" : author}
+    <span
+      className={cn("inline-flex items-center gap-1 align-top font-bold whitespace-nowrap text-foreground", spaced && "ml-1", truncate && "max-w-full")}
+    >
+      {truncate ? <span className="truncate">{name}</span> : name}
       {official && (
-        <span role="img" aria-label="방한칸 공식" className="grid size-4 place-items-center rounded-full bg-primary text-white">
+        <span role="img" aria-label="방한칸 공식" className="grid size-4 shrink-0 place-items-center rounded-full bg-primary text-white">
           <Check className="size-3" strokeWidth={3} aria-hidden />
         </span>
       )}
