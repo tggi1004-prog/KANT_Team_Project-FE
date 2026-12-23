@@ -2,13 +2,13 @@
 import Link from "next/link";
 
 // 현재 브라우저의 로그인 세션을 종료하는 서버 액션
-import { logout } from "@/app/login/action";
 
 // 현재 로그인한 회원 정보를 조회하는 공통 함수
 import { getCurrentUser } from "@/lib/auth";
 
 // 서버에서 로그인 상태를 확인하고 회원 메뉴를 표시하는 컴포넌트
 import { io } from "next/cache";
+import { logout } from "@/app/(users)/login/action";
 
 export default async function UserMenu() {
   await io();

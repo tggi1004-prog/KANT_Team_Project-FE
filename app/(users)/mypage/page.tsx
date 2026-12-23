@@ -7,7 +7,7 @@ export default function Page() {
 // import Link from "next/link";
 // import { redirect } from "next/navigation";
 // import { getCurrentAccount } from "@/lib/auth";
-// import { logout } from "@/app/login/action";
+// import { logout } from "@/app/(users)/login/action";
 // import { ConfirmForm, NicknameForm } from "./_components/MemberForms";
 // import { dateLabel } from "./shared";
 
