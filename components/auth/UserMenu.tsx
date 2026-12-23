@@ -28,8 +28,8 @@ export default async function UserMenu() {
       {member ? (
         <>
           {/* 로그인 상태일 경우 마이페이지 이동 링크 표시 */}
-          <Link href="/mypage" className="hover:underline">
-            {member.nickname}님
+          <Link href="/mypage" className="text-teal-800 hover:underline">
+            {member.nickname} 님
           </Link>
 
           {/* form 제출 시 logout 서버 액션 실행 */}
