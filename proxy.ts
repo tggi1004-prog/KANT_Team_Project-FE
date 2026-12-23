@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getMember } from "@/lib/members";
 
 // 페이지가 렌더링되기 전에 인증 상태를 확인하고 요청과 응답에 세션 변경을 반영한다.
 export async function proxy(request: NextRequest) {
@@ -36,12 +37,30 @@ export async function proxy(request: NextRequest) {
     /^\/(checkout|mypage)(\/|$)/.test(path) ||
     /^\/orders\/[^/]+\/complete\/?$/.test(path);
 
+  // /admin 이하는 role이 admin인 회원만 접근할 수 있다.
+  // JWT의 role claim은 Postgres 역할("authenticated")이라 앱의 profiles.role과 달라 DB에서 확인한다.
+  // /admin 이외의 요청에는 이 조회 비용이 생기지 않는다.
+  let forbidden = false;
+  if (/^\/admin(\/|$)/.test(path)) {
+    const userId = error ? undefined : data?.claims?.sub;
+    const member = userId ? await getMember(userId) : undefined;
+    forbidden = member?.role !== "admin" || Boolean(member.deleted_at);
+  }
+
   // 로그인 화면으로 보낼 때는 303을 사용해 원래 요청의 POST 본문을 다시 전송하지 않는다.
   // 홈과 상품 탐색은 로그인 없이도 이용할 수 있다.
-  const response =
-    requiresLogin && (error || !data?.claims?.sub)
-      ? NextResponse.redirect(new URL("/login", request.url), 303)
-      : NextResponse.next({ request: { headers: request.headers } });
+  let response: NextResponse;
+  if (forbidden) {
+    // 주소는 그대로 두고 404 화면을 보여 줘 관리자 페이지의 존재를 드러내지 않는다.
+    response = NextResponse.rewrite(new URL("/_not-found", request.url), {
+      status: 404,
+      request: { headers: request.headers },
+    });
+  } else if (requiresLogin && (error || !data?.claims?.sub)) {
+    response = NextResponse.redirect(new URL("/login", request.url), 303);
+  } else {
+    response = NextResponse.next({ request: { headers: request.headers } });
+  }
 
   // 다음 요청에서도 갱신된 세션을 사용하도록 브라우저에 쿠키를 보낸다.
   for (const { name, value, options } of updates) {

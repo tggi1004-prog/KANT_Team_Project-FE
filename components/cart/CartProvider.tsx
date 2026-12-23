@@ -48,7 +48,7 @@ function useCartState() {
   function removeFromCart(id: ProductCard["id"]) {
     setCarts((prev) => prev.filter((cartitem) => id !== cartitem.id));
   }
-
+  // 선택된것은 삭제 아닌것은 남김
   function removeSelected() {
     setCarts((prev) => prev.filter((cartitem) => !cartitem.selected));
   }

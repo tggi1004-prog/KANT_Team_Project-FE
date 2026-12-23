@@ -1,5 +1,5 @@
-import { getHomePackages } from "@/lib/packages";
-import { formatPrice } from "@/lib/format";
+import { BoxCard } from "@/app/(users)/packages/_box/ListView";
+import { listHomePackages } from "@/lib/package-queries";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -26,7 +26,15 @@ export default function Home() {
       <HeroSlider />
 
       <section className="mt-10">
-        <h2 className="mb-4 font-title text-2xl text-primary">꿀템 패키지</h2>
+        <div className="mb-4 flex items-baseline justify-between">
+          <h2 className="font-title text-2xl text-primary">꿀템 패키지</h2>
+          <Link
+            href="/packages"
+            className="text-sm text-muted-foreground hover:underline"
+          >
+            더보기 ›
+          </Link>
+        </div>
         <Suspense fallback={<p>불러오는 중…</p>}>
           <PackageRow />
         </Suspense>
@@ -54,7 +62,7 @@ export default function Home() {
 
 async function PackageRow() {
   await connection();
-  const packages = await getHomePackages();
+  const packages = await listHomePackages();
 
   if (packages.length === 0) {
     return (
@@ -63,17 +71,9 @@ async function PackageRow() {
   }
 
   return (
-    <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-8 lg:grid-cols-4 lg:gap-x-4">
       {packages.map((pkg) => (
-        <li key={pkg.id} className="rounded-xl border border-border bg-card p-4">
-          <h3 className="font-medium">{pkg.name}</h3>
-          <p className="font-bold">{formatPrice(pkg.total)}</p>
-          {pkg.budget !== null && (
-            <p className="text-xs text-muted-foreground">
-              예산 {formatPrice(pkg.budget)}
-            </p>
-          )}
-        </li>
+        <BoxCard key={pkg.id} pkg={pkg} compact />
       ))}
     </ul>
   );

@@ -1,0 +1,283 @@
+.carton {
+  --kraft: #cf9a5f;
+  --kraft-dark: #b97f45;
+  --kraft-light: #e2b67f;
+  position: relative;
+  padding-top: 1.75rem;
+}
+
+.lid {
+  position: absolute;
+  inset: 0 0.75rem auto;
+  height: 1.75rem;
+  display: flex;
+}
+
+.flap {
+  flex: 1;
+  height: 100%;
+  background: linear-gradient(180deg, var(--kraft-light), var(--kraft));
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.08);
+}
+
+.flapLeft {
+  border-top-left-radius: 1rem;
+  transform-origin: left bottom;
+}
+
+.flapRight {
+  border-top-right-radius: 1rem;
+  transform-origin: right bottom;
+}
+
+.body {
+  position: relative;
+  border-radius: 0.75rem 0.75rem 1.75rem 1.75rem;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.05), transparent 12%, transparent 88%, rgb(0 0 0 / 0.06)),
+    linear-gradient(180deg, var(--kraft), var(--kraft-dark));
+  box-shadow:
+    0 14px 30px -18px rgb(59 47 18 / 0.7),
+    inset 0 2px 0 rgb(255 255 255 / 0.25);
+}
+
+.tape {
+  position: absolute;
+  left: 50%;
+  width: 3.25rem;
+  translate: -50% 0;
+  background: repeating-linear-gradient(90deg, #ecd6a6 0 7px, #e4c98f 7px 14px);
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+.tapeLid {
+  top: 0;
+  height: 1.75rem;
+  border-radius: 0.25rem 0.25rem 0 0;
+}
+
+.tapeBody {
+  top: 1.75rem;
+  height: 1.5rem;
+  border-radius: 0 0 0.375rem 0.375rem;
+  transform-origin: top;
+}
+
+.carton[data-state="open"] .tapeLid,
+.carton[data-state="open"] .tapeBody,
+.carton[data-state="opening"] .tapeBody {
+  display: none;
+}
+
+.carton[data-ribbon] .tape {
+  width: 1.25rem;
+  background: linear-gradient(90deg, #8c1c26, #ab2430 30%, #c93a45 50%, #ab2430 70%, #8c1c26);
+  opacity: 1;
+}
+
+.bow {
+  position: absolute;
+  top: -0.85rem;
+  left: 50%;
+  width: 3.5rem;
+  height: 1.75rem;
+  translate: -50% 0;
+  fill: #ab2430;
+  stroke: #8c1c26;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 2px rgb(59 47 18 / 0.25));
+  pointer-events: none;
+}
+
+.knot {
+  fill: #8c1c26;
+}
+
+.carton[data-state="opening"] .bow,
+.carton[data-state="open"] .bow {
+  opacity: 0;
+  transform: translateY(-0.75rem) rotate(-12deg) scale(0.8);
+}
+
+.carton[data-state="open"] .flapLeft,
+.carton[data-state="opening"] .flapLeft {
+  transform: rotate(-12deg);
+}
+
+.carton[data-state="open"] .flapRight,
+.carton[data-state="opening"] .flapRight {
+  transform: rotate(12deg);
+}
+
+.lid::before {
+  content: "";
+  position: absolute;
+  inset: auto 0.25rem 0;
+  height: 1.25rem;
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: #3b2f12;
+  opacity: 0;
+}
+
+.carton[data-state="open"] .lid::before,
+.carton[data-state="opening"] .lid::before {
+  opacity: 0.55;
+}
+
+.label {
+  background: #fffdf7;
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.05),
+    0 6px 14px -10px rgb(59 47 18 / 0.6);
+}
+
+.hole {
+  background: radial-gradient(ellipse at 50% 0%, rgb(59 47 18 / 0.45), rgb(59 47 18 / 0.18) 70%);
+}
+
+.tray {
+  background-image: radial-gradient(rgb(59 47 18 / 0.12) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lid::before {
+    transition: opacity 200ms ease;
+  }
+
+  .flap {
+    transition: transform 520ms cubic-bezier(0.3, 0.9, 0.3, 1.15);
+  }
+
+  .lift {
+    transition:
+      transform 220ms ease,
+      filter 220ms ease;
+  }
+
+  .lift:hover,
+  .lift:has(:focus-visible) {
+    transform: translateY(-4px) rotate(-0.6deg);
+  }
+
+  .carton[data-state="opening"] .tapeLid {
+    animation: tape-rip 420ms ease-in both;
+  }
+
+  .carton[data-state="opening"] .flap {
+    transition-delay: 160ms;
+  }
+
+  .bow {
+    transition:
+      opacity 320ms ease-in,
+      transform 420ms cubic-bezier(0.3, 0.9, 0.3, 1.2);
+  }
+
+  .carton[data-state="opening"] .body {
+    animation: shake 320ms ease-in-out;
+  }
+
+  .carton[data-state="sealing"] .tapeLid,
+  .carton[data-state="sealing"] .tapeBody {
+    animation: tape-roll 360ms cubic-bezier(0.4, 0, 0.2, 1) 360ms both;
+  }
+
+  .carton[data-state="sealing"] .bow {
+    transition-delay: 580ms;
+  }
+
+  .bump {
+    animation: bump 360ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  .popOut {
+    animation: pop-out 560ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 260ms);
+  }
+
+  .dropIn {
+    animation: drop-in 380ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  }
+
+  .slapIn {
+    animation: slap-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.4) 120ms both;
+  }
+
+  .settle {
+    animation: settle 300ms ease-out both;
+  }
+}
+
+.carton[data-state="opening"] .tapeLid {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .carton[data-state="opening"] .tapeLid {
+    opacity: 1;
+  }
+}
+
+@keyframes tape-rip {
+  to {
+    transform: translateY(-1.5rem) rotate(18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes tape-roll {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes shake {
+  25% {
+    transform: rotate(-1.2deg);
+  }
+  75% {
+    transform: rotate(1.2deg);
+  }
+}
+
+@keyframes bump {
+  40% {
+    transform: translateY(5px) scale(1.02, 0.97);
+  }
+}
+
+@keyframes pop-out {
+  0% {
+    opacity: 0;
+    transform: translateY(64px) scale(0.4) rotate(-6deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1.04) rotate(1deg);
+  }
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.8);
+  }
+}
+
+@keyframes slap-in {
+  from {
+    opacity: 0;
+    transform: rotate(-10deg) scale(1.3);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

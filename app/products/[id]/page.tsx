@@ -6,11 +6,11 @@ import { notFound } from "next/navigation";
 
 // 지태근님의 상품 단건 조회 함수
 import { getProductById } from "@/lib/products";
+import ProductImage from "@/app/(users)/products/[id]/_components/ProductImage";
+import ProductInfo from "@/app/(users)/products/[id]/_components/ProductInfo";
+import ProductDetailTabs from "@/app/(users)/products/[id]/_components/ProductDetailTabs";
 
 // 상품 상세 페이지 전용 컴포넌트
-import ProductImage from "./_components/ProductImage";
-import ProductInfo from "./_components/ProductInfo";
-import ProductDetailTabs from "./_components/ProductDetailTabs";
 
 // 동적 경로에서 전달받는 상품 ID 타입
 type Props = {

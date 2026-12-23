@@ -1,6 +1,9 @@
 // 인증 관련 코드가 클라이언트에서 사용되지 않도록 서버 전용으로 지정
 import "server-only";
 
+import { notFound } from "next/navigation";
+import { cache } from "react";
+
 // 회원 정보 데이터 타입
 import type { Member } from "@/types/member";
 
@@ -21,7 +24,8 @@ export async function getCurrentUser(): Promise<Member | null> {
 }
 
 // 마이페이지에서 회원 프로필과 인증 이메일을 함께 조회하기 위한 함수
-export async function getCurrentAccount() {
+// cache()는 같은 서버 렌더링 요청 안에서만 결과를 공유하고, 다음 요청에서는 다시 조회함
+export const getCurrentAccount = cache(async () => {
   // 현재 요청의 쿠키를 사용하는 Supabase 서버 클라이언트 생성
   const supabase = await createSupabaseClient();
 
@@ -40,4 +44,12 @@ export async function getCurrentAccount() {
 
   // DB에서 조회한 회원 프로필과 Supabase Auth의 이메일을 객체로 반환
   return { member, email: data.user.email };
+});
+
+// 관리자 전용 - 비로그인 또는 일반 회원 접근 시 404 응답
+// /admin 화면은 proxy.ts가 차단 / action은 다른 경로로도 호출할 수 있어 직접 확인
+export async function requireAdmin(): Promise<Member> {
+  const member = await getCurrentUser();
+  if (member?.role !== "admin") notFound();
+  return member;
 }
