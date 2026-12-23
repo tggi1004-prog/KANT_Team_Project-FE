@@ -9,7 +9,8 @@ export async function login(
   formData: FormData,
 ): Promise<string> {
   const rawEmail = formData.get("email");
-  const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
+  const email =
+    typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
   const pwd = formData.get("pwd");
 
   // 기존 계정에는 가입 시점의 비밀번호를 공백까지 그대로 전달한다.
@@ -42,5 +43,5 @@ export async function logout() {
   const supabase = await createSupabaseClient();
   const { error } = await supabase.auth.signOut({ scope: "local" });
   if (error) throw new Error("로그아웃에 실패했습니다.");
-  redirect("/login");
+  redirect("/");
 }
