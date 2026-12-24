@@ -18,6 +18,7 @@ import { STORE_LABELS } from "@/lib/admin/product-input";
 import { listAdminProducts, type AdminProduct } from "@/lib/admin/products";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { SaleStatusButton } from "./_components/SaleStatusButton";
 
 type SearchParams = PageProps<"/admin/products">["searchParams"];
 
@@ -75,7 +76,7 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
         >
           브랜드 비교
         </Link>
-        <Link href="/admin/products/new" className={buttonVariants()}>
+        <Link href="/admin/products/new" className={cn(buttonVariants())}>
           <PlusIcon data-icon="inline-start" />
           상품 등록
         </Link>
@@ -131,13 +132,21 @@ function ProductRow({ product }: { product: AdminProduct }) {
         <StatusBadge product={product} />
       </TableCell>
       <TableCell>
-        <Link
-          href={`/admin/products/${product.id}/edit`}
-          aria-label={`${product.name} 수정`}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          수정
-        </Link>
+        <div className="flex items-start gap-2">
+          <Link
+            href={`/admin/products/${product.id}/edit`}
+            aria-label={`${product.name} 수정`}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+          >
+            수정
+          </Link>
+          <SaleStatusButton
+            id={product.id}
+            name={product.name}
+            status={product.sale_status}
+            packageCount={product.packageCount}
+          />
+        </div>
       </TableCell>
     </TableRow>
   );
@@ -161,7 +170,7 @@ function EmptyList({ q }: { q: string }) {
       <p>{q ? `"${q}" 검색 결과가 없어요` : "아직 등록한 상품이 없어요"}</p>
       <Link
         href={q ? "/admin/products" : "/admin/products/new"}
-        className={buttonVariants({ variant: "outline", size: "sm" })}
+        className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
       >
         {q ? "전체 상품 보기" : "상품 등록"}
       </Link>
@@ -174,7 +183,7 @@ function Pagination({ q, current, totalPages }: { q: string; current: number; to
   const start = Math.max(1, Math.min(current - 2, totalPages - 4));
   const numbers = Array.from({ length: Math.min(5, totalPages) }, (_, index) => start + index);
   const style = (active = false) =>
-    buttonVariants({ variant: active ? "default" : "outline", size: "sm" });
+    cn(buttonVariants({ variant: active ? "default" : "outline", size: "sm" }));
 
   return (
     <nav aria-label="페이지" className="flex justify-center gap-2">
