@@ -7,7 +7,20 @@ import path from "node:path";
 types.setTypeParser(1700, (value) => Number(value));
 types.setTypeParser(20, (value) => Number(value));
 
-const connectionString = process.env.DATABASE_URL;
+// DATABASE_URL을 Transaction pooler(6543)로 바꾸지 않고 Session pooler(5432) 연결 한도를 피하려고 둔 임시 우회
+function toTransactionPooler(url: string | undefined) {
+  if (!process.env.VERCEL || !url || !URL.canParse(url)) return url;
+  const parsed = new URL(url);
+  if (
+    !parsed.hostname.endsWith(".pooler.supabase.com") ||
+    parsed.port !== "5432"
+  )
+    return url;
+  parsed.port = "6543";
+  return parsed.toString();
+}
+
+const connectionString = toTransactionPooler(process.env.DATABASE_URL);
 // 경로를 코드에 적어 둬야 Next.js가 CA 인증서를 배포에 포함합니다.
 // outputFileTracingIncludes는 proxy.ts 번들에 적용되지 않습니다.
 const caPath =
