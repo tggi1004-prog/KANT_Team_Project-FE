@@ -106,10 +106,16 @@ export async function insertProducts(inputs: ProductInput[], status: SaleStatus)
 }
 
 /** 입력 화면에 있는 칸만 고친다. 평점·태그·영상 같은 나머지 칸은 건드리지 않는다. */
-export async function updateProduct(id: number, input: ProductInput, status: SaleStatus) {
+export async function updateProduct(
+  id: number,
+  input: ProductInput,
+  status: SaleStatus,
+  stockChanged = true,
+) {
   const result = await pool.query(
     `update public.products
-        set name = $2, source_url = $3, brand = $4, category = $5, price = $6, stock = $7,
+        set name = $2, source_url = $3, brand = $4, category = $5, price = $6,
+            stock = case when $14 then $7 else stock end,
             width_cm = $8, depth_cm = $9, height_cm = $10, image_url = $11, description = $12,
             sale_status = $13
       where id = $1`,
@@ -127,6 +133,7 @@ export async function updateProduct(id: number, input: ProductInput, status: Sal
       input.image_url,
       input.description,
       status,
+      stockChanged,
     ],
   );
   return result.rowCount === 1;

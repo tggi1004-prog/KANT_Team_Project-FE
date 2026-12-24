@@ -1,9 +1,23 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { readSaleStatus } from "@/lib/admin/product-input";
-import { setSaleStatus } from "@/lib/admin/products";
+import {
+  parseProductInput,
+  readSaleStatus,
+  type ProductErrors,
+} from "@/lib/admin/product-input";
+import {
+  deleteProduct,
+  findRegisteredKeys,
+  getAdminProduct,
+  insertProducts,
+  setSaleStatus,
+  sourceKey,
+  updateProduct,
+  type DeleteResult,
+} from "@/lib/admin/products";
 
 // 서버 액션은 화면을 거치지 않고도 부를 수 있어서 함수마다 관리자인지 먼저 확인한다.
 
@@ -33,4 +47,80 @@ export async function setSaleStatusAction(id: number, status: string): Promise<A
   }
   refreshProducts();
   return { ok: true };
+}
+
+// ---- A-10 등록, 수정, 삭제 ----
+
+/** 저장하지 못했을 때만 돌려준다. 저장되면 상품 목록으로 이동한다. */
+export type FormResult = { errors: ProductErrors; message: string };
+
+const CHECK_INPUT = "입력값을 확인해 주세요.";
+const SAVE_FAILED = "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
+const DUPLICATED: ProductErrors = { source_url: "이미 등록된 상품이에요" };
+
+export async function createProductAction(form: FormData): Promise<FormResult> {
+  await requireAdmin();
+  const status = readSaleStatus(form.get("sale_status"));
+  const parsed = parseProductInput(Object.fromEntries(form));
+  if (!parsed.ok) return { errors: parsed.errors, message: CHECK_INPUT };
+  if (!status) return { errors: {}, message: CHECK_INPUT };
+
+  try {
+    const registered = await findRegisteredKeys([parsed.data]);
+    if (registered.has(sourceKey(parsed.data))) return { errors: DUPLICATED, message: CHECK_INPUT };
+    // 확인한 직후에 다른 관리자가 같은 상품을 등록하면 저장된 개수가 0이다.
+    if ((await insertProducts([parsed.data], status)) === 0) {
+      return { errors: DUPLICATED, message: CHECK_INPUT };
+    }
+  } catch (error) {
+    console.error("상품 등록 실패:", error);
+    return { errors: {}, message: SAVE_FAILED };
+  }
+  refreshProducts();
+  redirect("/admin/products");
+}
+
+export async function updateProductAction(id: number, form: FormData): Promise<FormResult> {
+  await requireAdmin();
+  const status = readSaleStatus(form.get("sale_status"));
+  if (!isProductId(id) || !status) return { errors: {}, message: CHECK_INPUT };
+
+  try {
+    const product = await getAdminProduct(id);
+    if (!product) return { errors: {}, message: "이미 삭제된 상품이에요." };
+    const parsed = parseProductInput(Object.fromEntries(form), {
+      store: product.store,
+      code: product.product_code,
+      source_url: product.source_url,
+    });
+    if (!parsed.ok) return { errors: parsed.errors, message: CHECK_INPUT };
+    // 재고 칸을 고치지 않았다면 그사이 주문으로 줄어든 재고를 덮어쓰지 않는다.
+    const stockChanged = form.get("initial_stock") !== String(parsed.data.stock);
+    if (!(await updateProduct(id, parsed.data, status, stockChanged))) {
+      return { errors: {}, message: "이미 삭제된 상품이에요." };
+    }
+  } catch (error) {
+    console.error("상품 수정 실패:", error);
+    return { errors: {}, message: SAVE_FAILED };
+  }
+  refreshProducts();
+  redirect("/admin/products");
+}
+
+/** 삭제하지 못한 이유를 돌려준다. 삭제되면 상품 목록으로 이동한다. */
+export async function deleteProductAction(
+  id: number,
+): Promise<Exclude<DeleteResult, "deleted"> | "failed"> {
+  await requireAdmin();
+  if (!isProductId(id)) return "not_found";
+  let result: DeleteResult;
+  try {
+    result = await deleteProduct(id);
+  } catch (error) {
+    console.error("상품 삭제 실패:", error);
+    return "failed";
+  }
+  if (result !== "deleted") return result;
+  refreshProducts();
+  redirect("/admin/products");
 }
