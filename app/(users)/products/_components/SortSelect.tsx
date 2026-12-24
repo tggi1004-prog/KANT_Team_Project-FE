@@ -7,7 +7,7 @@ const LABELS: Record<ProductSort, string> = {
   latest: "최신순",
   price_asc: "가격 낮은순",
   price_desc: "가격 높은순",
-  popular: "인기순",
+  popular: "추천순",
 };
 
 // hrefs: 정렬별로 이동할 주소 (서버에서 만들어 넘겨줌)

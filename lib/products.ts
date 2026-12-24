@@ -1,5 +1,6 @@
 import "server-only"; // 서버 전용 (클라이언트 import 시 빌드 에러)
 import { pool } from "@/lib/db";
+import { RECOMMEND_ORDER } from "@/lib/product-score";
 import type { ProductRow } from "@/types/db";
 import type {
   GetProductsOptions,
@@ -15,7 +16,7 @@ const Sorts: Record<ProductSort, string> = {
   latest: "created_at DESC, id DESC",
   price_asc: "price ASC, id ASC",
   price_desc: "price DESC, id DESC",
-  popular: "review_count DESC NULLS LAST, rating DESC NULLS LAST, id DESC",
+  popular: RECOMMEND_ORDER,
 };
 
 // 목록 카드용 컬럼만 조회
