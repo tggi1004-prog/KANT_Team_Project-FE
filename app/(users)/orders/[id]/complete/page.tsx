@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import { getMemberOrder } from "@/lib/members";
+import { dateLabel, isOrderId, won } from "@/app/(users)/mypage/shared";
+import Image from "next/image";
+
+export default async function OrderComplete({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const member = await getCurrentUser();
+  if (!member) redirect("/login");
+  // URL에서 주문 번호를 꺼내고 UUID 형식이 잘못되면 DB 조회 전에 중단한다.
+  const { id } = await params;
+  if (!isOrderId(id)) notFound();
+
+  // 다른 회원의 주문도 존재하지 않는 주문과 동일하게 처리한다.
+  const order = await getMemberOrder(member.id, id);
+  if (!order) notFound();
+
+  return (
+    <div className="max-w-xl mx-auto p-8 space-y-4">
+      <h1 className="text-2xl text-center font-bold text-primary">
+        주문이 완료되었습니다!
+      </h1>
+      <p className="text-center text-sm text-muted-foreground">
+        나만의 방을 채우는 첫걸음, 방한칸과 함께해요.
+      </p>
+      <div>
+        <Image
+          src="/images/ui/order-room.webp"
+          alt="결제 완료"
+          width={1983}
+          height={793}
+          className="w-full h-auto rounded-xl"
+        />
+      </div>
+      <div className=" bg-card border border-border rounded-xl p-2 px-4 shadow-sm">
+        <h2>주문 정보</h2>
+        <div className="flex-1 items-center justify-between">
+          <span>주문 번호</span>
+          <span>{order.id.slice(0, 8)}</span>
+          <div className="flex-1 items-center justify-between">
+            <span>주문 상품</span>
+            <span>{order.items[0].product_name}외</span>
+          </div>
+        </div>
+      </div>
+      <div className="flex gap-3 ">
+        <Link
+          href="/mypage/orders"
+          className="flex-1 bg-amber-800/40 text-white rounded-lg text-center py-3"
+        >
+          주문 내역 보기
+        </Link>
+        <Link
+          href="/products"
+          className="flex-1 bg-primary text-white rounded-lg text-center py-3"
+        >
+          쇼핑 계속 하기
+        </Link>
+      </div>
+    </div>
+  );
+}

@@ -43,8 +43,8 @@ export default function CartPage() {
           나의 작은 공간을 채워보세요
         </p>
         <div className="flex gap-10 items-start mt-6">
-          <div className="flex-1 bg-card border border-border rounded-xl p-7 shadow-sm ">
-            <div className="flex items-center justify-between border-b-2 border-border pb-4 ">
+          <div className="flex-1 bg-card border border-border rounded-xl p-2 px-4 shadow-sm">
+            <div className="flex items-center justify-between bg-muted/40 border-b border-border -mx-4 -mt-2 px-4 py-3 mb-2 rounded-t-xl">
               <label className="flex items-center gap-2 font-semibold">
                 {/* 전체 선택/해제 체크박스 */}
                 <input
@@ -59,7 +59,7 @@ export default function CartPage() {
                 type="button"
                 onClick={handleRemoveSelected}
                 disabled={!hasSelected}
-                className="underline text-sm font-semibold disabled:text-card"
+                className="underline text-sm font-semibold disabled:opacity-40"
               >
                 선택 삭제
               </button>
@@ -126,8 +126,10 @@ export default function CartPage() {
             )}
           </div>
 
-          <div className="w-80 bg-card border border-border rounded-xl p-7 shadow-sm ">
-            <h2 className="mb-3 text-2xl font-bold text-primary">주문 요약</h2>
+          <div className="w-80 bg-card border border-border rounded-xl p-2 px-4 shadow-sm">
+            <h2 className="bg-muted/40 border-b border-border -mx-4 -mt-2 px-4 py-3 mb-2 text-xl font-bold rounded-t-xl ">
+              주문 요약
+            </h2>
             <div className="border-t border-border flex items-center justify-between pt-3">
               <span>선택된 상품</span>
               <span>{selectedCount}종</span>
