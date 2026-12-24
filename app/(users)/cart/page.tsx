@@ -29,14 +29,14 @@ export default function CartPage() {
   const shown = rate > 100 ? 100 : rate;
 
   return (
-    <div>
-      <div className="max-w-6xl mx-auto p-8 ">
-        <h1 className="text-4xl font-bold  text-primary">장바구니</h1>
+    <div className="flex flex-1 flex-col">
+      <div className="w-full max-w-6xl mx-auto px-4 py-6 sm:p-8 ">
+        <h1 className="text-3xl sm:text-4xl font-bold  text-primary">장바구니</h1>
         <p className="mt-1 text-sm font-bold text-primary">
           나의 작은 공간을 채워보세요
         </p>
-        <div className="flex gap-10 items-start mt-6">
-          <div className="flex-1 bg-card border border-border rounded-xl p-7 shadow-sm ">
+        <div className="flex flex-col gap-6 lg:flex-row lg:gap-10 lg:items-start mt-6">
+          <div className="min-w-0 lg:flex-1 bg-card border border-border rounded-xl p-4 sm:p-7 shadow-sm ">
             <div className="flex items-center justify-between border-b-2 border-border pb-4">
               <label className="flex items-center gap-2">
                 {/* 전체 선택/해제 체크박스 */}
@@ -56,12 +56,12 @@ export default function CartPage() {
             {carts.length === 0 ? (
               <p>장바구니가 비어있습니다</p>
             ) : (
-              <div className="max-h-96 overflow-y-auto pr-5">
+              <div className="lg:max-h-96 lg:overflow-y-auto lg:pr-5">
                 {/* 상품 하나씩 반복 렌더링 */}
                 {carts.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center gap-4 py-5 border-b border-border last:border-b-0"
+                    className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-3 sm:gap-4 py-4 sm:py-5 border-b border-border last:border-b-0"
                   >
                     <input
                       type="checkbox"
@@ -70,7 +70,7 @@ export default function CartPage() {
                       className="accent-emerald-900"
                     />
 
-                    <div className="w-20 relative aspect-square rounded-2xl overflow-hidden">
+                    <div className="w-16 sm:w-20 shrink-0 relative aspect-square rounded-2xl overflow-hidden">
                       {item.image_url ? (
                         <Image
                           src={item.image_url}
@@ -84,21 +84,21 @@ export default function CartPage() {
                         </div>
                       )}
                     </div>
-                    <span className="flex-1">{item.name}</span>
-                    <div className="flex items-center gap-2 border border-border rounded-2xl px-4 py-1">
-                      <button onClick={() => changeQuantity(item.id, -1)}>
+                    <span className="min-w-0 basis-[calc(100%-6.5rem)] sm:basis-0 flex-1">{item.name}</span>
+                    <div className="ml-auto sm:ml-0 flex items-center gap-2 border border-border rounded-2xl px-2 sm:px-4 py-1">
+                      <button className="size-7 sm:size-auto" onClick={() => changeQuantity(item.id, -1)}>
                         -
                       </button>
                       <span className="w-5 text-center">{item.quantity}</span>
-                      <button onClick={() => changeQuantity(item.id, 1)}>
+                      <button className="size-7 sm:size-auto" onClick={() => changeQuantity(item.id, 1)}>
                         +
                       </button>
                     </div>
-                    <span className="w-24 text-right">
+                    <span className="sm:w-24 text-right">
                       {(item.price * item.quantity).toLocaleString()}원
                     </span>
                     <button
-                      className="text-stone-600"
+                      className="p-1 sm:p-0 text-stone-600"
                       onClick={() => removeFromCart(item.id)}
                     >
                       X
@@ -109,7 +109,7 @@ export default function CartPage() {
             )}
           </div>
 
-          <div className="w-80 bg-card border border-border rounded-xl p-7 shadow-sm ">
+          <div className="w-full lg:w-80 lg:shrink-0 bg-card border border-border rounded-xl p-5 sm:p-7 shadow-sm ">
             <h2 className="mb-3 text-2xl font-bold text-primary">주문 요약</h2>
             <div className="border-t border-border flex items-center justify-between pt-3">
               <span>선택된 상품</span>
@@ -183,7 +183,7 @@ export default function CartPage() {
         alt="장식 이미지"
         width={2172}
         height={260}
-        className="w-full h-auto"
+        className="mt-auto w-full h-auto"
       />
     </div>
   );

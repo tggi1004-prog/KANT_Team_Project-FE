@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import Link from "next/link";
+import { Suspense } from "react";
+import { logout } from "@/app/(users)/login/action";
+import { getCurrentUser } from "@/lib/auth";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import styles from "./admin.module.css";
@@ -7,6 +11,12 @@ import styles from "./admin.module.css";
 export const metadata: Metadata = {
   title: "관리자",
 };
+
+async function AdminName() {
+  await io();
+  const member = await getCurrentUser();
+  return member?.role === "admin" && member.nickname ? `${member.nickname} 님` : "관리자님";
+}
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
@@ -18,15 +28,19 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
         </Link>
 
         <div className="ml-auto flex items-center gap-3 text-sm">
-          {/* TODO: 관리자 이름·로그아웃 기능 - 인증 작업 완료 후 연결 */}
-          <span className="text-muted-foreground">관리자님</span>
-          <button
-            type="button"
-            disabled
-            className="rounded-md px-2 py-1 text-muted-foreground disabled:cursor-not-allowed"
-          >
-            로그아웃
-          </button>
+          <span className="text-muted-foreground">
+            <Suspense fallback="관리자님">
+              <AdminName />
+            </Suspense>
+          </span>
+          <form action={logout}>
+            <button
+              type="submit"
+              className="cursor-pointer rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              로그아웃
+            </button>
+          </form>
         </div>
       </header>
 
