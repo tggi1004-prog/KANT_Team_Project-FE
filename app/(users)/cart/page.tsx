@@ -29,8 +29,8 @@ export default function CartPage() {
   const shown = rate > 100 ? 100 : rate;
 
   return (
-    <div>
-      <div className="max-w-6xl mx-auto px-4 py-6 sm:p-8 ">
+    <div className="flex flex-1 flex-col">
+      <div className="w-full max-w-6xl mx-auto px-4 py-6 sm:p-8 ">
         <h1 className="text-3xl sm:text-4xl font-bold  text-primary">장바구니</h1>
         <p className="mt-1 text-sm font-bold text-primary">
           나의 작은 공간을 채워보세요
@@ -183,7 +183,7 @@ export default function CartPage() {
         alt="장식 이미지"
         width={2172}
         height={260}
-        className="w-full h-auto"
+        className="mt-auto w-full h-auto"
       />
     </div>
   );
