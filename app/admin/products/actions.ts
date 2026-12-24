@@ -18,6 +18,8 @@ import {
   updateProduct,
   type DeleteResult,
 } from "@/lib/admin/products";
+import type { ImportRow } from "@/lib/admin/import-format";
+import { ImportFileError, inspectImportFile } from "@/lib/admin/product-import";
 
 // 서버 액션은 화면을 거치지 않고도 부를 수 있어서 함수마다 관리자인지 먼저 확인한다.
 
@@ -123,4 +125,51 @@ export async function deleteProductAction(
   if (result !== "deleted") return result;
   refreshProducts();
   redirect("/admin/products");
+}
+
+// ---- A-10 파일 업로드 ----
+
+export type ImportCheck = { ok: true; rows: ImportRow[] } | { ok: false; message: string };
+
+function readFile(form: FormData) {
+  const file = form.get("file");
+  if (!(file instanceof File) || !file.name) throw new ImportFileError("파일을 골라 주세요.");
+  return file;
+}
+
+/** 파일을 검사만 하고 저장하지 않는다. */
+export async function checkImportAction(form: FormData): Promise<ImportCheck> {
+  await requireAdmin();
+  try {
+    const { rows } = await inspectImportFile(readFile(form));
+    return { ok: true, rows };
+  } catch (error) {
+    if (error instanceof ImportFileError) return { ok: false, message: error.message };
+    console.error("상품 파일 검사 실패:", error);
+    return { ok: false, message: "파일을 검사하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
+}
+
+/** 화면의 검사 결과를 믿지 않고 파일을 다시 검사한 뒤, 등록할 수 있는 상품만 저장한다. */
+export async function importProductsAction(
+  form: FormData,
+): Promise<{ ok: true; saved: number; rows: ImportRow[] } | { ok: false; message: string }> {
+  await requireAdmin();
+  const status = readSaleStatus(form.get("sale_status"));
+  if (!status) return { ok: false, message: CHECK_INPUT };
+  let result;
+  try {
+    const { rows, inputs } = await inspectImportFile(readFile(form));
+    const saved = inputs.length > 0 ? await insertProducts(inputs, status) : 0;
+    result = { ok: true as const, saved, rows };
+  } catch (error) {
+    if (error instanceof ImportFileError) return { ok: false, message: error.message };
+    console.error("상품 파일 등록 실패:", error);
+    return {
+      ok: false,
+      message: "등록하지 못했어요. 저장된 상품은 없으니 다시 시도해 주세요.",
+    };
+  }
+  refreshProducts();
+  return result;
 }
