@@ -41,6 +41,7 @@ export function ProductForm(props: Props) {
 function Fields({ brands, product }: Props) {
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
+  const focusError = useRef(false);
   const [errors, setErrors] = useState<ProductErrors>({});
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
@@ -51,8 +52,10 @@ function Fields({ brands, product }: Props) {
   const source = readSourceUrl(sourceUrl);
   const brandNotice = newBrandNotice(brand.trim(), product?.store ?? source?.store, brands);
 
-  // 저장에 실패하면 잘못된 첫 번째 칸으로 이동한다.
+  // 저장에 실패했을 때만 잘못된 첫 번째 칸으로 이동한다. 입력 중에는 옮기지 않는다.
   useEffect(() => {
+    if (!focusError.current) return;
+    focusError.current = false;
     formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [errors]);
 
@@ -65,6 +68,7 @@ function Fields({ brands, product }: Props) {
           : await createProductAction(form);
         // 저장되면 목록으로 이동하므로 결과가 없다.
         if (!result) return;
+        focusError.current = true;
         setErrors(result.errors);
         setMessage(result.message);
         if (OPTIONAL_FIELDS.some((field) => result.errors[field])) setShowOptional(true);
@@ -72,6 +76,15 @@ function Fields({ brands, product }: Props) {
         setMessage("저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
       }
     });
+  }
+
+  /** 고친 칸의 오류 안내를 지운다. 새 값은 저장할 때 다시 검사한다. */
+  function clearError(name: string) {
+    if (!(name in errors)) return;
+    const rest = { ...errors };
+    delete rest[name as ProductField];
+    setErrors(rest);
+    if (Object.keys(rest).length === 0) setMessage("");
   }
 
   /** 입력 칸에 공통으로 넣는 값 */
@@ -116,6 +129,7 @@ function Fields({ brands, product }: Props) {
         event.preventDefault();
         save(new FormData(event.currentTarget));
       }}
+      onChange={(event) => clearError((event.target as unknown as HTMLInputElement).name)}
       className="flex max-w-3xl flex-col gap-4"
     >
       <div className="grid grid-cols-2 gap-x-4 gap-y-5 rounded-xl border bg-card p-6">
