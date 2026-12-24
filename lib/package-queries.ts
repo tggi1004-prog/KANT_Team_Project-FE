@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import type { PoolClient } from "pg";
 import { getCurrentUser } from "@/lib/auth";
 import { pool } from "@/lib/db";
@@ -70,6 +71,7 @@ function toView(row: ViewRow, viewerId: string | null): PackageView {
 }
 
 export async function getPackageViewer(): Promise<{ id: string; isAdmin: boolean } | null> {
+  await io();
   const member = await getCurrentUser();
   return member ? { id: member.id, isAdmin: member.role === "admin" } : null;
 }
