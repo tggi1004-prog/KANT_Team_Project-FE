@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
+import Header from "@/components/layout/Header";
 import { CartProvider } from "@/components/cart/CartProvider";
 
 const pretendard = localFont({
@@ -13,8 +14,8 @@ const pretendard = localFont({
 });
 
 const geistMono = Geist_Mono({
-    variable: "--font-geist-mono",
-    subsets: ["latin"],
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
 });
 
 const gmarketSans = localFont({
@@ -27,8 +28,8 @@ const gmarketSans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "자취 바구니",
-  description: "예산 안에서 담는 자취방 꿀템 장바구니",
+  title: "방한칸",
+  description: "내 방 한 칸, 치수부터 예산까지",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -37,7 +38,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ko"
       className={`${pretendard.variable} ${gmarketSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <CartProvider>{children}</CartProvider>
+      </body>
     </html>
   );
 }
