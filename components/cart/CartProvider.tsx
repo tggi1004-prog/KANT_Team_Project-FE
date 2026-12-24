@@ -7,7 +7,7 @@ import type { ProductCard } from "@/types/product";
 
 const CART_STORAGE_KEY = "cart";
 
-// 장바구니 상태 및 기능을 관리하는 훅 (CartProvider 내부 전용) -dy
+// 장바구니 상태 및 기능을 관리하는 훅 (CartProvider 내부 전용)
 function useCartState() {
   const [carts, setCarts] = useState<CartItem[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -26,13 +26,16 @@ function useCartState() {
     }
   }, [carts, isLoaded]);
 
-  // 상품을 장바구니에 추가하는 함수 -dy
+  // 상품을 장바구니에 추가하는 함수
   function addToCart(product: ProductCard) {
     setCarts((prev) => {
       const existingItem = prev.find((cartitem) => product.id === cartitem.id);
-      // 이미 담긴 상품이면 수량만 +1 (재고보다 많이 담기지 않도록 제한)
       if (existingItem) {
-        if (existingItem.quantity >= product.stock) return prev;
+        if (
+          existingItem.quantity >= product.stock ||
+          existingItem.quantity >= 99
+        )
+          return prev;
         return prev.map((cartitem) =>
           product.id === cartitem.id
             ? { ...cartitem, quantity: cartitem.quantity + 1 }
@@ -59,8 +62,8 @@ function useCartState() {
         if (id !== cartitem.id) return cartitem;
         return {
           ...cartitem,
-          // 1 이상, 재고 이하로 제한
           quantity: Math.min(
+            99,
             cartitem.stock,
             Math.max(1, cartitem.quantity + amount),
           ),
@@ -106,7 +109,7 @@ function useCartState() {
 
 const CartContext = createContext<ReturnType<typeof useCartState> | null>(null);
 
-// 앱 전체에서 장바구니 상태를 공유하기 위한 Provider -dy
+// 앱 전체에서 장바구니 상태를 공유하기 위한 Provider
 export function CartProvider({ children }: { children: ReactNode }) {
   const value = useCartState();
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
