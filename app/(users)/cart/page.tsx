@@ -15,6 +15,13 @@ export default function CartPage() {
     removeSelected,
   } = useCart();
 
+  function handleRemoveSelected() {
+    const confirmed = window.confirm("선택 상품을 모두 삭제할까요?");
+    if (confirmed) {
+      removeSelected();
+    }
+  }
+
   const isAllSelected =
     carts.length > 0 && carts.every((item) => item.selected);
   const hasSelected = carts.some((item) => item.selected);
@@ -37,21 +44,22 @@ export default function CartPage() {
         </p>
         <div className="flex gap-10 items-start mt-6">
           <div className="flex-1 bg-card border border-border rounded-xl p-7 shadow-sm ">
-            <div className="flex items-center justify-between border-b-2 border-border pb-4">
-              <label className="flex items-center gap-2">
+            <div className="flex items-center justify-between border-b-2 border-border pb-4 ">
+              <label className="flex items-center gap-2 font-semibold">
                 {/* 전체 선택/해제 체크박스 */}
                 <input
                   type="checkbox"
                   checked={isAllSelected}
                   onChange={toggleAll}
-                  className="accent-emerald-900 "
+                  className="accent-emerald-900  "
                 />
                 전체 선택({selectedCount}/{totalCount})
               </label>
               <button
                 type="button"
-                onClick={removeSelected}
-                className="underline text-sm"
+                onClick={handleRemoveSelected}
+                disabled={!hasSelected}
+                className="underline text-sm font-semibold disabled:text-card"
               >
                 선택 삭제
               </button>
