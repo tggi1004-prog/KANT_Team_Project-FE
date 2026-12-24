@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-// 지태근 님의 상품 단건 조회 함수
+// 지태근님의 상품 단건 조회 함수
 import { getProductById } from "@/lib/products";
 
 // 상품 상세 페이지 전용 컴포넌트

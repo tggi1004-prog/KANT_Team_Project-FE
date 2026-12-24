@@ -1,5 +1,6 @@
 // DB에 정의된 상품 데이터 타입
 import type { ProductRow } from "@/types/db";
+import { formatNumber } from "@/lib/format";
 
 // 상품 수량 선택 컴포넌트
 import QuantitySelector from "./QuantitySelector";
@@ -47,10 +48,31 @@ export default function ProductInfo({ product, liked }: Props) {
         </span>
       </div>
 
-      {/* 상품명 */}
-      <h1 className="font-title text-3xl font-bold leading-snug break-keep">
-        {product.name}
-      </h1>
+      <div className="space-y-2">
+        {/* 치수와 구성 수량을 포함한 원래 상품명을 그대로 보여 준다. */}
+        <h1 className="font-title text-3xl font-bold leading-snug break-keep">
+          {product.name}
+        </h1>
+
+        {/* 별점과 리뷰 수는 각각 없을 수 있어 값이 있을 때만 숫자 형식을 적용한다. */}
+        <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+          {product.rating !== null && (
+            <span className="font-semibold text-foreground">
+              <span aria-hidden="true">★ </span>
+              <span className="sr-only">별점 </span>
+              {product.rating.toFixed(1)}
+            </span>
+          )}
+          {product.review_count !== null && (
+            <span>
+              {product.review_count === 0 && product.rating === null
+                ? "아직 등록된 리뷰가 없습니다."
+                : `리뷰 ${formatNumber(product.review_count)}개`}
+            </span>
+          )}
+          {product.rating === null && product.review_count === null && "리뷰 정보 없음"}
+        </p>
+      </div>
 
       {/* 상품 가격 및 현재 재고 */}
       <div className="flex items-end justify-between gap-3">
@@ -78,7 +100,7 @@ export default function ProductInfo({ product, liked }: Props) {
 
       {/* 사용자 공간 정보 및 적합 여부 비교 기능 연결 예정 */}
 
-      {/* 상품 수량과 예산을 계산하고 로그인한 회원의 찜 상태를 표시한다. */}
+      {/* 수량 선택과 장바구니 담기, 찜 기능을 제공한다. */}
       <QuantitySelector product={product} liked={liked} />
     </article>
   );
