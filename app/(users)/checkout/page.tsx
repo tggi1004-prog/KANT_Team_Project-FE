@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { CreditCard, Truck, Wallet } from "lucide-react";
+import Script from "next/script";
 
 export default function CheckoutPage() {
   const { carts, selectedTotal } = useCart();
@@ -23,6 +24,15 @@ export default function CheckoutPage() {
     address.trim() !== "" &&
     zipCode.trim() !== "";
 
+  function handleAddressSearch() {
+    new (window as any).daum.Postcode({
+      oncomplete: function (result: any) {
+        setZipCode(result.zonecode);
+        setAddress(result.address);
+      },
+    }).open();
+  }
+
   function handlePayment() {
     if (!canSubmit) return;
 
@@ -38,6 +48,8 @@ export default function CheckoutPage() {
 
   return (
     <div className="flex-1 flex flex-col">
+      <Script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" />
+
       <div className="max-w-6xl mx-auto p-8 ">
         <h1 className="flex items-center gap-2 text-3xl font-bold text-primary">
           <CreditCard size={32} />
@@ -130,9 +142,10 @@ export default function CheckoutPage() {
                     />
                     <button
                       type="button"
+                      onClick={handleAddressSearch}
                       className="bg-primary text-white rounded-lg px-4 py-2 text-sm"
                     >
-                      주소 검색
+                      검색
                     </button>
                   </div>
 
@@ -159,26 +172,26 @@ export default function CheckoutPage() {
                 <CreditCard size={24} />
                 결제 수단
               </h2>
-              <label className="flex items-center gap-4 border border-border rounded-xl px-4 py-3 mb-2 cursor-pointer">
+              <label className="flex items-center gap-4 border border-border rounded-xl px-4 py-3 mb-2 cursor-pointer has-checked:border-primary has-checked:bg-primary/5 transition-colors">
                 <input
                   type="radio"
                   name="paymentMethod"
                   value="card"
                   checked={paymentMethod === "card"}
                   onChange={() => setPaymentMethod("card")}
-                  className="accent-emerald-900 has-checked:border-primary has-checked:bg-primary/5 transition-colors"
+                  className="accent-emerald-900"
                 />
                 <CreditCard size={22} />
                 <span className="font-semibold">신용카드</span>
               </label>
-              <label className="flex items-center gap-4 border border-border rounded-xl px-4 py-3 mb-2 cursor-pointer">
+              <label className="flex items-center gap-4 border border-border rounded-xl px-4 py-3 mb-2 cursor-pointer has-checked:border-primary has-checked:bg-primary/5 transition-colors">
                 <input
                   type="radio"
                   name="paymentMethod"
                   value="easy"
                   checked={paymentMethod === "easy"}
                   onChange={() => setPaymentMethod("easy")}
-                  className="accent-emerald-900 has-checked:border-primary has-checked:bg-primary/5 transition-colors"
+                  className="accent-emerald-900"
                 />
                 <Wallet size={22} />
                 <span className="font-semibold">간편결제</span>
