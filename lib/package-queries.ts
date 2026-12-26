@@ -91,12 +91,16 @@ export async function listPackages(
   return rows.map((row) => toView(row, viewerId));
 }
 
+/** 홈에 보여 줄 인기순 4개. 지금 살 수 있는 상품이 하나도 없는 패키지는 뺀다. */
 export async function listHomePackages(): Promise<PackageView[]> {
-  // TODO: 최근 14일 좋아요 수, 같으면 방한칸 추천 우선, 그다음 최신순으로 노출함
+  // 살 수 있는 상품의 기준은 lib/package-total.ts의 unavailableReason과 같아야 한다.
   const { rows } = await pool.query<ViewRow>(
     `${VIEW_SELECT}
-      WHERE p.is_public AND EXISTS (SELECT 1 FROM public.package_items pi WHERE pi.package_id = p.id)
-      ORDER BY p.created_at DESC, p.id DESC
+      WHERE p.is_public AND EXISTS (
+              SELECT 1 FROM public.package_items pi
+                JOIN public.products pd ON pd.id = pi.product_id
+               WHERE pi.package_id = p.id AND pd.sale_status = 'on_sale' AND pd.stock > 0)
+      ORDER BY like_count DESC, p.created_at DESC, p.id DESC
       LIMIT 4`,
     [null],
   );

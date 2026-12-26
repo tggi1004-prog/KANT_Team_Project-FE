@@ -50,6 +50,7 @@ export async function getProducts(
   // WHERE 조각과 값을 나란히 쌓음 ($n은 values.length로 결정)
   const where: string[] = [`sale_status = 'on_sale'`]; // 숨김 제외 항상 적용
   const values: unknown[] = [];
+  if (options.inStockOnly) where.push("stock > 0");
   if (options.category) {
     values.push(options.category);
     where.push(`category = $${values.length}`);

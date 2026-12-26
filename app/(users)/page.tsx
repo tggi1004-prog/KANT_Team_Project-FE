@@ -82,7 +82,7 @@ async function PackageRow() {
 async function ProductRow({ sort }: { sort: ProductSort }) {
   // 빌드할 때가 아니라 접속할 때마다 DB를 읽어, 바뀐 꿀템이 바로 보이게 합니다.
   await connection();
-  const { items } = await getProducts({ sort });
+  const { items } = await getProducts({ sort, inStockOnly: true });
 
   return (
     <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
