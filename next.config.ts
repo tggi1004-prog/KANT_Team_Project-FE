@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    // 관리자 파일 업로드(4MB)용. 기본값은 1MB이고, Vercel은 요청 하나를 4.5MB까지 받는다.
+    serverActions: { bodySizeLimit: "4.4mb" },
   },
   // db/seed.sql의 products.image_url 도메인 (next/image 원격 이미지 허용 목록)
   images: {

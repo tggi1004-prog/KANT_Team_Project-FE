@@ -15,6 +15,13 @@ export default function CartPage() {
     removeSelected,
   } = useCart();
 
+  function handleRemoveSelected() {
+    const confirmed = window.confirm("선택 상품을 모두 삭제할까요?");
+    if (confirmed) {
+      removeSelected();
+    }
+  }
+
   const isAllSelected =
     carts.length > 0 && carts.every((item) => item.selected);
   const hasSelected = carts.some((item) => item.selected);
@@ -37,18 +44,23 @@ export default function CartPage() {
         </p>
         <div className="flex flex-col gap-6 lg:flex-row lg:gap-10 lg:items-start mt-6">
           <div className="min-w-0 lg:flex-1 bg-card border border-border rounded-xl p-4 sm:p-7 shadow-sm ">
-            <div className="flex items-center justify-between border-b-2 border-border pb-4">
-              <label className="flex items-center gap-2">
+            <div className="flex items-center justify-between bg-muted/40 border-b border-border -mx-4 -mt-4 sm:-mx-7 sm:-mt-7 px-4 sm:px-7 py-3 mb-2 rounded-t-xl">
+              <label className="flex items-center gap-2 font-semibold">
                 {/* 전체 선택/해제 체크박스 */}
                 <input
                   type="checkbox"
                   checked={isAllSelected}
                   onChange={toggleAll}
-                  className="accent-emerald-900 "
+                  className="accent-emerald-900  "
                 />
                 전체 선택({selectedCount}/{totalCount})
               </label>
-              <button type="button" onClick={removeSelected}>
+              <button
+                type="button"
+                onClick={handleRemoveSelected}
+                disabled={!hasSelected}
+                className="underline text-sm font-semibold disabled:opacity-40"
+              >
                 선택 삭제
               </button>
             </div>
@@ -56,7 +68,7 @@ export default function CartPage() {
             {carts.length === 0 ? (
               <p>장바구니가 비어있습니다</p>
             ) : (
-              <div className="lg:max-h-96 lg:overflow-y-auto lg:pr-5">
+              <div className="lg:max-h-96 lg:overflow-y-auto lg:pr-5 font-semibold">
                 {/* 상품 하나씩 반복 렌더링 */}
                 {carts.map((item) => (
                   <div
@@ -76,7 +88,7 @@ export default function CartPage() {
                           src={item.image_url}
                           alt={item.name}
                           fill
-                          className="object-cover mix-blend-multiply"
+                          className="object-cover"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
@@ -84,7 +96,7 @@ export default function CartPage() {
                         </div>
                       )}
                     </div>
-                    <span className="min-w-0 basis-[calc(100%-6.5rem)] sm:basis-0 flex-1">{item.name}</span>
+                    <Link href={`/products/${item.id}`} className="min-w-0 basis-[calc(100%-6.5rem)] sm:basis-0 flex-1 hover:underline">{item.name}</Link>
                     <div className="ml-auto sm:ml-0 flex items-center gap-2 border border-border rounded-2xl px-2 sm:px-4 py-1">
                       <button className="size-7 sm:size-auto" onClick={() => changeQuantity(item.id, -1)}>
                         -
@@ -110,7 +122,7 @@ export default function CartPage() {
           </div>
 
           <div className="w-full lg:w-80 lg:shrink-0 bg-card border border-border rounded-xl p-5 sm:p-7 shadow-sm ">
-            <h2 className="mb-3 text-2xl font-bold text-primary">주문 요약</h2>
+            <h2 className="bg-muted/40 border-b border-border -mx-5 -mt-5 sm:-mx-7 sm:-mt-7 px-5 sm:px-7 py-3 mb-3 text-xl font-bold rounded-t-xl">주문 요약</h2>
             <div className="border-t border-border flex items-center justify-between pt-3">
               <span>선택된 상품</span>
               <span>{selectedCount}종</span>
@@ -179,11 +191,11 @@ export default function CartPage() {
         </div>
       </div>
       <Image
-        src="/images/ui/cart-decor.webp"
+        src="/images/ui/cart.webp"
         alt="장식 이미지"
         width={2172}
         height={260}
-        className="mt-auto w-full h-auto"
+        className="w-full h-auto mt-auto mix-blend-multiply"
       />
     </div>
   );

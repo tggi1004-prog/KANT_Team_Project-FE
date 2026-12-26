@@ -1,6 +1,9 @@
 // 서버에서 실행되는 Server Action으로 지정
 "use server";
 
+// 닉네임 중복 확인을 위한 DB 연결
+import { pool } from "@/lib/db";
+
 // Supabase 인증 기능을 사용하기 위한 서버 클라이언트 생성 함수
 import { createSupabaseClient } from "@/lib/supabase";
 
@@ -61,6 +64,21 @@ export async function createMember(
 
   // 입력 검사를 모두 통과한 경우에만 외부 인증 서버에 가입을 요청한다.
   try {
+    // 탈퇴하지 않은 회원 중 동일한 닉네임이 있는지 확인
+    const nicknameResult = await pool.query(
+      `SELECT 1
+     FROM public.profiles
+     WHERE nickname = $1
+       AND deleted_at IS NULL
+     LIMIT 1`,
+      [nickname],
+    );
+
+    // 중복 닉네임이 존재하면 회원가입 중단
+    if (nicknameResult.rows.length > 0) {
+      return "이미 사용중인 닉네임입니다.";
+    }
+
     // Supabase 서버 클라이언트 생성
     const supabase = await createSupabaseClient();
 
