@@ -53,7 +53,6 @@ async function MemberList({
   }
 
   // 페이지 번호를 최대 5개씩 표시
-  // 페이지당 회원 수와 화면에 보이는 페이지 번호 개수는 별개다. 6페이지부터는 6~10을 표시한다.
   const startPage = Math.floor((currentPage - 1) / 5) * 5 + 1;
   const endPage = Math.min(startPage + 4, totalPages);
 
@@ -99,14 +98,6 @@ async function MemberList({
           {keyword ? "검색 결과" : "전체"} {formatNumber(total)}명
         </span>
 
-        {/* 30번 시안 초안. 별도 비활성 상태와 검색 결과별 집계가 정해진 뒤 연결한다.
-        {(["active", "inactive"] as const).map((status) => (
-          <Link key={status} href={{ pathname: "/admin/members", query: { keyword, status } }}
-            className="rounded-full border border-border px-4 py-2 text-sm">
-            {status === "active" ? "활성" : "비활성"} {formatNumber(counts[status])}명
-          </Link>
-        ))}
-        */}
         {keyword && (
           <Link
             href="/admin/members"
@@ -132,9 +123,6 @@ async function MemberList({
 
               <th className="px-5 py-4 text-right">총 주문 금액</th>
 
-              {/* 상태 열을 켤 때 빈 목록의 colSpan도 1 늘린다.
-              <th className="px-5 py-4">상태</th>
-              */}
               <th className="px-5 py-4 text-center">상세</th>
             </tr>
           </thead>
@@ -189,13 +177,6 @@ async function MemberList({
                     {formatPrice(member.total_amount)}
                   </td>
 
-                  {/* 비활성화는 탈퇴와 다르므로 deleted_at으로 판단하지 않는다.
-                  <td className="px-5 py-4">
-                    <span className={member.isActive ? "rounded bg-muted px-2 py-1" : "rounded border border-dashed px-2 py-1"}>
-                      {member.isActive ? "활성" : "비활성"}
-                    </span>
-                  </td>
-                  */}
                   {/* 회원 상세 페이지 이동 */}
                   <td className="px-5 py-4 text-center">
                     <Link

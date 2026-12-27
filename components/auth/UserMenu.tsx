@@ -27,15 +27,10 @@ export default async function UserMenu() {
       {/* 삼항 연산자를 사용하여 로그인 상태에 따라 조건부 렌더링 */}
       {member ? (
         <>
-          {/* 일반 회원에게만 내 정보로 연결되는 닉네임을 표시한다. */}
-          {member.role === "user" && (
-            <Link
-              href="/mypage"
-              className="text-primary hover:underline rounded-lg px-2 py-2 transition-colors hover:bg-muted sm:px-3"
-            >
-              {member.nickname} 님
-            </Link>
-          )}
+          {/* 로그인 상태일 경우 마이페이지 이동 링크 표시 */}
+          <Link href="/mypage" className="text-primary hover:underline rounded-lg px-2 py-2 transition-colors hover:bg-muted sm:px-3">
+            {member.nickname} 님
+          </Link>
 
           {/* form 제출 시 logout 서버 액션 실행 */}
           {/* 현재 브라우저의 로그인 세션을 종료하고 홈으로 이동 */}
