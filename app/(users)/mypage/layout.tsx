@@ -1,33 +1,30 @@
-import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { io } from "next/cache";
+import { requireMyPageAccount } from "@/app/(users)/mypage/requireMember";
+import Sidebar from "./_components/Sidebar";
 
-// 내 정보와 주문 내역에서 동일한 탐색 메뉴를 유지하고 본문만 교체한다.
+// 첫 진입 때는 회원 정보를 기다린다. 메뉴 이동 때는 각 페이지의 Suspense가 본문 로딩을 맡는다.
 export default function MyPageLayout({ children }: { children: ReactNode }) {
   return (
-    <main lang="ko" className="min-h-screen bg-stone-50 px-5 py-10 text-stone-900 sm:py-16">
-      <div className="mx-auto max-w-2xl">
-        <header className="mb-7 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-bold text-teal-900">
-            <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none"
-              stroke="currentColor" strokeWidth="2.3" strokeLinejoin="round">
-              <path d="M3 14 16 3l13 11M6 12v16h20V12" />
-              <path fill="#ffc65c" d="M12 28V15h8v13z" />
-            </svg>
-            자취 바구니
-          </Link>
-          {/* 마이페이지 안에서 회원 정보와 주문 목록 사이를 이동한다. */}
-          <nav aria-label="마이페이지" className="flex gap-4 text-sm font-semibold">
-            <Link href="/mypage" className="hover:underline">내 정보</Link>
-            <Link href="/mypage/orders" className="hover:underline">주문 내역</Link>
-          </nav>
-        </header>
-        <section className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-10">
-          {/* 세션과 DB를 조회하는 동안에도 공통 메뉴는 먼저 표시한다. */}
-          <Suspense fallback={<p role="status">내 정보를 불러오는 중…</p>}>
-            {children}
-          </Suspense>
-        </section>
-      </div>
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-8 sm:py-12">
+      <Suspense fallback={<p role="status">내 정보를 불러오는 중…</p>}>
+        <MemberArea>{children}</MemberArea>
+      </Suspense>
     </main>
+  );
+}
+
+// 공통 헤더 아래에서 회원 메뉴와 본문을 나란히 표시한다.
+async function MemberArea({ children }: { children: ReactNode }) {
+  await io();
+  const account = await requireMyPageAccount();
+
+  return (
+    <div className="grid items-start gap-7 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-10">
+      <Sidebar nickname={account.member.nickname} email={account.email} />
+      <section className="min-w-0">
+        <Suspense fallback={<p role="status">불러오는 중…</p>}>{children}</Suspense>
+      </section>
+    </div>
   );
 }
