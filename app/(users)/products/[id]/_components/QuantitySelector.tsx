@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Heart, Minus, Plus } from "lucide-react";
 import type { ProductRow } from "@/types/db";
 import { useCart } from "@/components/cart/CartProvider";
+import { BudgetBar } from "@/components/cart/BudgetBar";
 import AddToCartButton from "@/components/cart/AddToCartButton";
 import { saveProductLike } from "../actions";
 
@@ -28,8 +29,9 @@ export default function QuantitySelector({ product, liked }: Props) {
         Math.min(99, product.stock, existing?.stock ?? product.stock) - inCart,
       );
   const quantity = Math.min(limit, Math.max(1, Number(draft) || 1));
-  // 예산은 장바구니에서 관리하고, 상세에서는 선택한 수량의 상품 금액만 계산한다.
   const total = product.price * quantity;
+  // 장바구니에서 선택을 푼 상품은 더 담아도 합계에 들어가지 않는다.
+  const adding = existing && !existing.selected ? 0 : total;
 
   // 다시 입력하는 동안에만 빈칸을 허용하고 포커스를 잃으면 유효한 수량으로 복원한다.
   function editQuantity(input: string) {
@@ -110,6 +112,8 @@ export default function QuantitySelector({ product, liked }: Props) {
           {won(total)}
         </strong>
       </div>
+
+      <BudgetBar adding={adding} />
 
       <div className="flex items-stretch gap-3">
         <button

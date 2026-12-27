@@ -3,6 +3,7 @@ import { listHomePackages } from "@/lib/package-queries";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
+import { BudgetBar } from "@/components/cart/BudgetBar";
 import HeroSlider from "@/components/layout/HeroSlider";
 import SearchBox from "@/components/layout/SearchBox";
 import ProductCard from "@/components/product/ProductCard";
@@ -24,6 +25,7 @@ export default function Home() {
         <SearchBox />
       </div>
       <HeroSlider />
+      <BudgetBar className="mt-6" />
 
       <section className="mt-10">
         <div className="mb-4 flex items-baseline justify-between">
