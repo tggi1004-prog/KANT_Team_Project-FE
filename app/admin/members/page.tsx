@@ -53,6 +53,7 @@ async function MemberList({
   }
 
   // 페이지 번호를 최대 5개씩 표시
+  // 페이지당 회원 수와 화면에 보이는 페이지 번호 개수는 별개다. 6페이지부터는 6~10을 표시한다.
   const startPage = Math.floor((currentPage - 1) / 5) * 5 + 1;
   const endPage = Math.min(startPage + 4, totalPages);
 

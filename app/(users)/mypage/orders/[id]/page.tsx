@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -5,11 +7,21 @@ import { getMemberOrder } from "@/lib/members";
 import { ConfirmForm } from "../../_components/MemberForms";
 import { dateLabel, isOrderId, won } from "../../shared";
 
-export default async function OrderDetail({
+export default function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<p role="status">주문 상세를 불러오는 중…</p>}>
+      <OrderContent params={params} />
+    </Suspense>
+  );
+}
+
+// 주문 상세로 이동할 때 세션과 주문 번호 조회가 끝날 때까지 위의 로딩 문구를 표시한다.
+async function OrderContent({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await io();
   const member = await getCurrentUser();
   if (!member) redirect("/login");
   // URL에서 주문 번호를 꺼내고 UUID 형식이 잘못되면 DB 조회 전에 중단한다.
