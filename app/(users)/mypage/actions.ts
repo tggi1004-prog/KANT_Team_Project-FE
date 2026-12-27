@@ -1,15 +1,13 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/lib/auth";
+import { requireMyPageAccount } from "@/app/(users)/mypage/requireMember";
 import { cancelMemberOrder } from "@/lib/members";
 import { isOrderId } from "./shared";
 
 // 주문 소유자와 취소 가능 상태는 DB 함수에서도 확인한다.
 export async function cancelOrder(_prev: string, form: FormData) {
-  const member = await getCurrentUser();
-  if (!member) redirect("/login");
+  const { member } = await requireMyPageAccount();
   const id = form.get("confirmed");
   if (typeof id !== "string" || !isOrderId(id)) return "주문 번호를 확인해 주세요.";
   try {

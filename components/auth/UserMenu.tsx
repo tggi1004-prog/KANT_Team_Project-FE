@@ -27,8 +27,8 @@ export default async function UserMenu() {
       {/* 삼항 연산자를 사용하여 로그인 상태에 따라 조건부 렌더링 */}
       {member ? (
         <>
-          {/* 로그인 상태일 경우 마이페이지 이동 링크 표시 */}
-          <Link href="/mypage" className="text-primary hover:underline rounded-lg px-2 py-2 transition-colors hover:bg-muted sm:px-3">
+          {/* 관리자는 관리자 홈으로, 일반 회원은 내 주문으로 이동한다. */}
+          <Link href={member.role === "admin" ? "/admin" : "/mypage"} className="text-primary hover:underline rounded-lg px-2 py-2 transition-colors hover:bg-muted sm:px-3">
             {member.nickname} 님
           </Link>
 

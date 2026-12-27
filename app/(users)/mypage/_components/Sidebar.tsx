@@ -44,6 +44,11 @@ export default function Sidebar({ nickname, email }: { nickname: string; email?:
         >
           회원 탈퇴
         </Link>
+        {/* 팀 논의 후 활성화: 회원 탈퇴와 별개로 본인 계정을 일시 정지한다.
+        <Link href="/mypage/deactivate" className="underline underline-offset-4">
+          계정 비활성화
+        </Link>
+        */}
       </div>
     </aside>
   );

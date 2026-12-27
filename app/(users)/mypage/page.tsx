@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { getOrderNumbers } from "@/lib/order-number";
 import { io } from "next/cache";
-import { redirect } from "next/navigation";
 import { ChevronRight, Package, Search } from "lucide-react";
-import { getCurrentUser } from "@/lib/auth";
+import { requireMyPageAccount } from "@/app/(users)/mypage/requireMember";
 import { pool } from "@/lib/db";
 import type { OrderRow } from "@/types/db";
 import { dateLabel, won } from "./shared";
@@ -30,8 +30,7 @@ export default function MyPage({ searchParams }: PageProps<"/mypage">) {
 // 검색 조건을 읽는 시점도 Suspense 안에 두어 연도 변경 시 로딩 화면을 표시한다.
 async function OrderList({ searchParams }: Pick<PageProps<"/mypage">, "searchParams">) {
   await io();
-  const member = await getCurrentUser();
-  if (!member) redirect("/login");
+  const { member } = await requireMyPageAccount();
 
   // 연도 버튼과 주문 날짜의 기준을 한국 시간으로 맞춘다.
   const params = await searchParams;
@@ -65,6 +64,7 @@ async function OrderList({ searchParams }: Pick<PageProps<"/mypage">, "searchPar
       ORDER BY o.paid_at DESC, o.id DESC`,
     [member.id, year + "-01-01T00:00:00+09:00", year + 1 + "-01-01T00:00:00+09:00", q],
   );
+  const numbers = await getOrderNumbers(rows);
 
   return (
     <>
@@ -154,7 +154,7 @@ async function OrderList({ searchParams }: Pick<PageProps<"/mypage">, "searchPar
                       {order.count > 1 && " 외 " + (order.count - 1) + "개"}
                     </p>
                     <p className="mt-1 break-all text-xs text-muted-foreground">
-                      주문번호 {order.id}
+                      주문번호 {numbers.get(order.id)?.number ?? "—"}
                     </p>
                   </div>
                 </div>

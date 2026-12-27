@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getCurrentAccount } from "@/lib/auth";
+import { requireMyPageAccount } from "@/app/(users)/mypage/requireMember";
 import { pool } from "@/lib/db";
 import { withdrawMember } from "@/lib/members";
 import { createSupabaseClient } from "@/lib/supabase";
@@ -41,8 +41,7 @@ export function makeAccountAction(id: string, session: string, purpose: Purpose)
   return async function submitAccount(form: FormData) {
     "use server";
     // Next.js가 보관한 발급 시점의 계정·세션·작업 범위를 현재 요청과 비교한다.
-    const account = await getCurrentAccount();
-    if (!account) redirect("/login");
+    const account = await requireMyPageAccount();
     const supabase = await createSupabaseClient();
     const { data } = await supabase.auth.getClaims();
     if (
@@ -56,6 +55,20 @@ export function makeAccountAction(id: string, session: string, purpose: Purpose)
       };
     }
 
+    /*
+     * 팀 논의 후 /mypage/deactivate 화면과 재인증 목적에 deactivate를 추가한다.
+     * 로그인 차단 및 복구 정책과 별도 상태 저장 방식이 정해질 때까지 실행하지 않는다.
+     * 회원 ID는 위에서 재인증한 본인으로 제한하며 deleted_at과 탈퇴 함수는 사용하지 않는다.
+     *
+     * if (purpose === "deactivate") {
+     *   if (account.member.role !== "user" || form.get("confirmed") !== "deactivate") {
+     *     return { error: "본인 계정의 비활성화 여부를 확인해 주세요." };
+     *   }
+     *   await deactivateOwnAccount(id);
+     *   await supabase.auth.signOut({ scope: "local" });
+     *   redirect("/");
+     * }
+     */
     if (purpose === "withdraw") {
       if (form.get("confirmed") !== "withdraw") return { error: "안내 내용을 확인해 주세요." };
       try {
@@ -119,8 +132,7 @@ export function makeAccountAction(id: string, session: string, purpose: Purpose)
 
 export async function verifyAccount(purpose: Purpose, form: FormData) {
   "use server";
-  const account = await getCurrentAccount();
-  if (!account) redirect("/login");
+  const account = await requireMyPageAccount();
   const password = form.get("password");
   if (
     typeof password !== "string" ||

@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { redirect } from "next/navigation";
-import { getCurrentAccount } from "@/lib/auth";
+import { requireMyPageAccount } from "@/app/(users)/mypage/requireMember";
 import { verifyAccount, type Purpose } from "../account";
 import { dateLabel } from "../shared";
 import AccountForm from "./AccountForm";
@@ -22,8 +21,7 @@ export default function AccountPage({ purpose }: { purpose: Purpose }) {
 // 인증과 회원 조회를 제목 아래의 Suspense 안에서 실행해 메뉴 전환이 지연되지 않게 한다.
 async function AccountContent({ purpose }: { purpose: Purpose }) {
   await io();
-  const account = await getCurrentAccount();
-  if (!account) redirect("/login");
+  const account = await requireMyPageAccount();
   // 닉네임과 가입일은 회원 프로필에서, 읽기 전용 이메일은 Supabase 인증 계정에서 가져온다.
   const { member, email } = account;
   return (

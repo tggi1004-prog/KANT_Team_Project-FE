@@ -1,7 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { io } from "next/cache";
-import { redirect } from "next/navigation";
-import { getCurrentAccount } from "@/lib/auth";
+import { requireMyPageAccount } from "@/app/(users)/mypage/requireMember";
 import Sidebar from "./_components/Sidebar";
 
 // 첫 진입 때는 회원 정보를 기다린다. 메뉴 이동 때는 각 페이지의 Suspense가 본문 로딩을 맡는다.
@@ -18,8 +17,7 @@ export default function MyPageLayout({ children }: { children: ReactNode }) {
 // 공통 헤더 아래에서 회원 메뉴와 본문을 나란히 표시한다.
 async function MemberArea({ children }: { children: ReactNode }) {
   await io();
-  const account = await getCurrentAccount();
-  if (!account) redirect("/login");
+  const account = await requireMyPageAccount();
 
   return (
     <div className="grid items-start gap-7 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-10">

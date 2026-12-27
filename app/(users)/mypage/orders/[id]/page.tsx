@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { getOrderNumbers } from "@/lib/order-number";
+import { notFound } from "next/navigation";
+import { requireMyPageAccount } from "@/app/(users)/mypage/requireMember";
 import { getMemberOrder } from "@/lib/members";
 import { ConfirmForm } from "../../_components/MemberForms";
 import { dateLabel, isOrderId, won } from "../../shared";
@@ -22,8 +23,7 @@ async function OrderContent({
   params: Promise<{ id: string }>;
 }) {
   await io();
-  const member = await getCurrentUser();
-  if (!member) redirect("/login");
+  const { member } = await requireMyPageAccount();
   // URL에서 주문 번호를 꺼내고 UUID 형식이 잘못되면 DB 조회 전에 중단한다.
   const { id } = await params;
   if (!isOrderId(id)) notFound();
@@ -31,6 +31,7 @@ async function OrderContent({
   // 다른 회원의 주문도 존재하지 않는 주문과 동일하게 처리한다.
   const order = await getMemberOrder(member.id, id);
   if (!order) notFound();
+  const numbers = await getOrderNumbers([order]);
 
   return (
     <>
@@ -43,7 +44,7 @@ async function OrderContent({
         {order.status === "paid" ? "결제 완료" : "취소 완료"}
       </p>
       <p className="mt-1 break-all text-sm text-stone-600">
-        주문번호 {order.id}
+        주문번호 {numbers.get(order.id)?.number ?? "—"}
       </p>
       <ul className="mt-6 divide-y divide-stone-200 border-y border-stone-200">
         {/* 주문 시점에 저장한 단가와 수량으로 각 상품의 결제 금액을 계산한다. */}
