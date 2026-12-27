@@ -6,8 +6,10 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "r
 import { PackagePlus } from "lucide-react";
 import { cn } from "cn";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import BhBadge from "@/components/ui/common/BhBadge";
 import { formatPrice } from "@/lib/format";
-import type { PackageSort, PackageView } from "@/types/package";
+import { unavailableReason, UNAVAILABLE_LABELS } from "@/lib/package-total";
+import type { PackageLine, PackageSort, PackageView } from "@/types/package";
 import { useBox } from "./BoxContext";
 import { Carton } from "./Carton";
 import { LikeControl } from "./LikeControl";
@@ -77,6 +79,7 @@ export function BoxCard({ pkg, viewer = null, compact = false }: { pkg: PackageV
             <p className="mt-1 flex min-w-0 text-xs">
               <Byline official={pkg.isOfficial} author={pkg.authorNickname} spaced={false} truncate />
             </p>
+            <UnavailableBadges lines={pkg.lines} />
             <div className="mt-auto flex gap-1 pt-3" aria-hidden>
               {pkg.lines.slice(0, 4).map(({ product }, i) => (
                 <ProductThumb
@@ -116,6 +119,26 @@ export function BoxCard({ pkg, viewer = null, compact = false }: { pkg: PackageV
         {opening ? "테이프를 뜯는 중…" : ""}
       </span>
     </li>
+  );
+}
+
+/** 금액에서 빠진 상품이 몇 종류인지 이유별로 알려 준다. 없으면 아무것도 그리지 않는다. */
+function UnavailableBadges({ lines }: { lines: PackageLine[] }) {
+  const badges = (["sold_out", "discontinued"] as const)
+    .map((reason) => ({
+      reason,
+      count: lines.filter(({ product }) => unavailableReason(product) === reason).length,
+    }))
+    .filter(({ count }) => count > 0);
+  if (badges.length === 0) return null;
+  return (
+    <p className="mt-2 flex flex-wrap gap-1">
+      {badges.map(({ reason, count }) => (
+        <BhBadge key={reason} tone="destructive">
+          {`${count}개 ${UNAVAILABLE_LABELS[reason]}`}
+        </BhBadge>
+      ))}
+    </p>
   );
 }
 

@@ -36,6 +36,7 @@ export async function withdrawAdminMember(
 
   try {
     // 탈퇴 가능한 일반 회원만 잠근 후 탈퇴 처리
+    // FOR UPDATE로 대상 행을 잠가 권한 확인과 탈퇴 처리 사이에 다른 요청이 회원 상태를 바꾸지 못하게 한다.
     const result = await pool.query<{ success: boolean }>(
       `WITH target AS MATERIALIZED (
         SELECT id

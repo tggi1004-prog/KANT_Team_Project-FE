@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { ArrowLeft, Check, PackageOpen, PencilLine, ShoppingCart, Undo2 } from "lucide-react";
 import { cn } from "cn";
 import { useCart } from "@/components/cart/CartProvider";
@@ -52,14 +52,25 @@ function toCartProduct(p: PackageProduct): ProductCard {
 
 function AddToCart({ lines }: { lines: PackageLine[] }) {
   const { addToCart } = useCart();
+  
   const [added, setAdded] = useState(false);
-  const ready = lines.filter((l) => l.quantity > 0 && !unavailableReason(l.product));
+  useLayoutEffect(() => () => setAdded(false), []);
+
+  const ready = lines.filter(
+    (l) => l.quantity > 0 && !unavailableReason(l.product),
+  );
   const count = ready.reduce((sum, l) => sum + l.quantity, 0);
   const pill = "h-12 w-full rounded-full text-sm font-bold";
 
   if (added) {
     return (
-      <Link href="/cart" className={boxLinkClass("soft", cn(pill, "bg-background text-foreground"))}>
+      <Link
+        href="/cart"
+        className={boxLinkClass(
+          "soft",
+          cn(pill, "bg-background text-foreground"),
+        )}
+      >
         <Check />
         담았어요 · 장바구니 보기
       </Link>
