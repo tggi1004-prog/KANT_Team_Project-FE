@@ -6,7 +6,6 @@ import { io } from "next/cache";
 
 // Next.js에서 페이지 이동을 처리하는 컴포넌트
 import Link from "next/link";
-import { getOrderNumbers } from "@/lib/order-number";
 
 // 비동기 컴포넌트가 데이터를 불러오는 동안
 // 대체 화면을 보여주는 React 컴포넌트
@@ -152,7 +151,6 @@ async function MemberDetail({
    * 데이터 조회가 완료될 때까지 기다린 후 다음 코드 실행
    */
   const { member, orders, showAuthInfo } = await getAdminMemberById(id);
-  const numbers = await getOrderNumbers(orders);
 
   return (
     // Fragment: 불필요한 div 없이 여러 JSX 요소를 하나로 묶음
@@ -442,16 +440,8 @@ async function MemberDetail({
                     // hover:bg-muted/50: 마우스를 올리면 배경색 변경
                     className="border-b border-border last:border-0 hover:bg-muted/50"
                   >
-                    {/* 화면에는 숫자만 표시하고 상세 조회에는 회원과 주문의 UUID를 함께 전달한다. */}
-                    <td className="px-5 py-4">
-                      <Link
-                        href={`/admin/members/${member.id}/orders/${order.id}`}
-                        prefetch={false}
-                        className="font-semibold whitespace-nowrap text-primary tabular-nums underline underline-offset-4"
-                      >
-                        {numbers.get(order.id)?.number ?? "—"}
-                      </Link>
-                    </td>
+                    {/* 주문 객체의 고유 ID 출력 */}
+                    <td className="px-5 py-4">{order.id}</td>
 
                     {/*
                       order.paid_at:
@@ -543,7 +533,6 @@ async function MemberDetail({
       {/* ==================== 회원 탈퇴 영역 ==================== */}
 
       {/* 현재 조회 중인 회원 ID 전달 */}
-      {/* 관리자의 로그인 세션을 유지하면서 선택한 회원만 탈퇴 처리한다. */}
       <WithdrawButton memberId={member.id} />
 
       {/* ==================== 회원 목록 이동 ==================== */}

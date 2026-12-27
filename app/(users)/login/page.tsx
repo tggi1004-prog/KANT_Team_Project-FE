@@ -22,7 +22,6 @@ export default function LoginPage() {
           <h1 className="font-title text-3xl font-bold">로그인</h1>
         </header>
 
-        {/* 어느 화면에서 로그인하러 와도 같은 안내를 보여 주고 아이콘과 문구를 함께 가운데 정렬한다. */}
         <p className="flex items-center gap-2 rounded-lg bg-muted px-4 py-3 text-sm justify-center">
           <ShoppingCart size={18} aria-hidden="true" />
           방한칸에서 필요한 물품을 편하게 구매하세요~

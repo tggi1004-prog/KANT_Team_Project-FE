@@ -65,7 +65,6 @@ export async function createMember(
   // 입력 검사를 모두 통과한 경우에만 외부 인증 서버에 가입을 요청한다.
   try {
     // 탈퇴하지 않은 회원 중 동일한 닉네임이 있는지 확인
-    // 인증 계정을 생성하기 전에 검사한다. 동시에 들어오는 가입 요청까지 막으려면 DB의 중복 제한이 필요하다.
     const nicknameResult = await pool.query(
       `SELECT 1
      FROM public.profiles

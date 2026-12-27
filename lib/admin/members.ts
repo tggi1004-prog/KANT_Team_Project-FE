@@ -53,7 +53,6 @@ const authColumns = USE_AUTH_INFO
 
 // 인증 정보를 조회할 때만 집계 대상이 아닌 이메일과 로그인 시각을 GROUP BY에 추가한다.
 // 앞쪽 쉼표도 함께 넣어 비활성화했을 때 GROUP BY p.id 뒤에 쉼표가 남지 않게 한다.
-// 이메일과 최근 로그인 시각을 SELECT에 추가할 때만 GROUP BY에도 두 컬럼을 포함한다.
 const authGroup = USE_AUTH_INFO ? ", u.email, u.last_sign_in_at" : "";
 
 // 회원 목록과 상세 조회가 함께 사용하는 SQL이다. 각 함수에서 WHERE와 GROUP BY를 이어 붙인다.

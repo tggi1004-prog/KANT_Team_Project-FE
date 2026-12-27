@@ -14,7 +14,6 @@ export default function WithdrawButton({ memberId }: Props) {
   const [isOpen, setIsOpen] = useState(false);
 
   // 탈퇴 처리 결과 및 진행 상태 관리
-  // 숨겨진 입력값도 사용자가 바꿀 수 있으므로 탈퇴 가능 여부는 서버에서 다시 확인한다.
   const [message, formAction, pending] = useActionState(
     withdrawAdminMember,
     "",
