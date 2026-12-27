@@ -36,15 +36,15 @@ export default function CartPage() {
   const shown = rate > 100 ? 100 : rate;
 
   return (
-    <div className="flex-1 flex flex-col">
-      <div className="max-w-6xl mx-auto p-8 ">
-        <h1 className="text-4xl font-bold  text-primary">장바구니</h1>
+    <div className="flex flex-1 flex-col">
+      <div className="w-full max-w-6xl mx-auto px-4 py-6 sm:p-8 ">
+        <h1 className="text-3xl sm:text-4xl font-bold  text-primary">장바구니</h1>
         <p className="mt-1 text-sm font-bold text-primary">
           나의 작은 공간을 채워보세요
         </p>
-        <div className="flex gap-10 items-start mt-6">
-          <div className="flex-1 bg-card border border-border rounded-xl p-2 px-4 shadow-sm">
-            <div className="flex items-center justify-between bg-muted/40 border-b border-border -mx-4 -mt-2 px-4 py-3 mb-2 rounded-t-xl">
+        <div className="flex flex-col gap-6 lg:flex-row lg:gap-10 lg:items-start mt-6">
+          <div className="min-w-0 lg:flex-1 bg-card border border-border rounded-xl p-4 sm:p-7 shadow-sm ">
+            <div className="flex items-center justify-between bg-muted/40 border-b border-border -mx-4 -mt-4 sm:-mx-7 sm:-mt-7 px-4 sm:px-7 py-3 mb-2 rounded-t-xl">
               <label className="flex items-center gap-2 font-semibold">
                 {/* 전체 선택/해제 체크박스 */}
                 <input
@@ -68,12 +68,12 @@ export default function CartPage() {
             {carts.length === 0 ? (
               <p>장바구니가 비어있습니다</p>
             ) : (
-              <div className="max-h-96 overflow-y-auto pr-5 font-semibold">
+              <div className="lg:max-h-96 lg:overflow-y-auto lg:pr-5 font-semibold">
                 {/* 상품 하나씩 반복 렌더링 */}
                 {carts.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center gap-4 py-5 border-b border-border last:border-b-0"
+                    className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-3 sm:gap-4 py-4 sm:py-5 border-b border-border last:border-b-0"
                   >
                     <input
                       type="checkbox"
@@ -82,7 +82,7 @@ export default function CartPage() {
                       className="accent-emerald-900"
                     />
 
-                    <div className="w-20 relative aspect-square rounded-2xl overflow-hidden">
+                    <div className="w-16 sm:w-20 shrink-0 relative aspect-square rounded-2xl overflow-hidden">
                       {item.image_url ? (
                         <Image
                           src={item.image_url}
@@ -96,26 +96,21 @@ export default function CartPage() {
                         </div>
                       )}
                     </div>
-                    <Link
-                      href={`/products/${item.id}`}
-                      className="flex-1 hover:underline"
-                    >
-                      {item.name}
-                    </Link>
-                    <div className="flex items-center gap-2 border border-border rounded-2xl px-4 py-1">
-                      <button onClick={() => changeQuantity(item.id, -1)}>
+                    <Link href={`/products/${item.id}`} className="min-w-0 basis-[calc(100%-6.5rem)] sm:basis-0 flex-1 hover:underline">{item.name}</Link>
+                    <div className="ml-auto sm:ml-0 flex items-center gap-2 border border-border rounded-2xl px-2 sm:px-4 py-1">
+                      <button className="size-7 sm:size-auto" onClick={() => changeQuantity(item.id, -1)}>
                         -
                       </button>
                       <span className="w-5 text-center">{item.quantity}</span>
-                      <button onClick={() => changeQuantity(item.id, 1)}>
+                      <button className="size-7 sm:size-auto" onClick={() => changeQuantity(item.id, 1)}>
                         +
                       </button>
                     </div>
-                    <span className="w-24 text-right">
+                    <span className="sm:w-24 text-right">
                       {(item.price * item.quantity).toLocaleString()}원
                     </span>
                     <button
-                      className="text-stone-600"
+                      className="p-1 sm:p-0 text-stone-600"
                       onClick={() => removeFromCart(item.id)}
                     >
                       X
@@ -126,10 +121,8 @@ export default function CartPage() {
             )}
           </div>
 
-          <div className="w-80 bg-card border border-border rounded-xl p-2 px-4 shadow-sm">
-            <h2 className="bg-muted/40 border-b border-border -mx-4 -mt-2 px-4 py-3 mb-2 text-xl font-bold rounded-t-xl ">
-              주문 요약
-            </h2>
+          <div className="w-full lg:w-80 lg:shrink-0 bg-card border border-border rounded-xl p-5 sm:p-7 shadow-sm ">
+            <h2 className="bg-muted/40 border-b border-border -mx-5 -mt-5 sm:-mx-7 sm:-mt-7 px-5 sm:px-7 py-3 mb-3 text-xl font-bold rounded-t-xl">주문 요약</h2>
             <div className="border-t border-border flex items-center justify-between pt-3">
               <span>선택된 상품</span>
               <span>{selectedCount}종</span>
