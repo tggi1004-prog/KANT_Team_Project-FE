@@ -3,7 +3,7 @@ import { listHomePackages } from "@/lib/package-queries";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import BudgetSheet from "@/components/budget/BudgetSheet";
+import BenefitSheet from "@/components/benefit/BenefitSheet";
 import HeroSlider from "@/components/layout/HeroSlider";
 import SearchBox from "@/components/layout/SearchBox";
 import ProductCard from "@/components/product/ProductCard";
@@ -59,7 +59,7 @@ export default function Home() {
           </section>
         ))}
       </main>
-      <BudgetSheet />
+      <BenefitSheet />
     </>
   );
 }

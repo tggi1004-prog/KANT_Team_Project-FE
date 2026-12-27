@@ -1,7 +1,7 @@
 /* 줄자: 8px마다 짧은 눈금, 40px마다 긴 눈금 */
+.track,
 .tape {
   --tick: rgb(43 42 28 / 65%);
-  background-color: #e8c44b;
   background-image:
     repeating-linear-gradient(to right, transparent 0 39px, var(--tick) 39px 40px),
     repeating-linear-gradient(to right, transparent 0 7px, var(--tick) 7px 8px);
@@ -10,12 +10,17 @@
   background-size:
     100% 48%,
     100% 24%;
-  transition: width 400ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.over {
-  --tick: rgb(255 250 240 / 65%);
-  background-color: var(--secondary);
+/* 비어 있을 때도 줄자로 보이도록 눈금만 연하게 */
+.track {
+  --tick: rgb(43 42 28 / 22%);
+  background-color: white;
+}
+
+.tape {
+  background-color: #e8c44b;
+  transition: width 500ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .backdrop {
