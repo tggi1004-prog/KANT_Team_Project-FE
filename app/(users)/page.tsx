@@ -3,11 +3,7 @@ import { listHomePackages } from "@/lib/package-queries";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-<<<<<<< HEAD
 import BenefitSheet from "@/components/benefit/BenefitSheet";
-=======
-import { BudgetBar } from "@/components/cart/BudgetBar";
->>>>>>> d0cdc6514bc90a053b380c47cdacb4b103cfb8fa
 import HeroSlider from "@/components/layout/HeroSlider";
 import SearchBox from "@/components/layout/SearchBox";
 import ProductCard from "@/components/product/ProductCard";
@@ -22,33 +18,12 @@ const SECTIONS: { title: string; sort: ProductSort }[] = [
 
 export default function Home() {
   return (
-<<<<<<< HEAD
     <>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         {/* 화면에는 보이지 않지만, 화면 읽기 프로그램과 검색 엔진이 읽는 제목 */}
         <h1 className="sr-only">방한칸 — 내 방 한 칸, 치수부터 예산까지</h1>
         <div className="mx-auto mb-6 max-w-xl">
           <SearchBox />
-=======
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-      {/* 화면에는 보이지 않지만, 화면 읽기 프로그램과 검색 엔진이 읽는 제목 */}
-      <h1 className="sr-only">방한칸 — 내 방 한 칸, 치수부터 예산까지</h1>
-      <div className="mx-auto mb-6 max-w-xl">
-        <SearchBox />
-      </div>
-      <HeroSlider />
-      <BudgetBar className="mt-6" />
-
-      <section className="mt-10">
-        <div className="mb-4 flex items-baseline justify-between">
-          <h2 className="font-title text-2xl text-primary">꿀템 패키지</h2>
-          <Link
-            href="/packages"
-            className="text-sm text-muted-foreground hover:underline"
-          >
-            더보기 ›
-          </Link>
->>>>>>> d0cdc6514bc90a053b380c47cdacb4b103cfb8fa
         </div>
         <HeroSlider />
 
