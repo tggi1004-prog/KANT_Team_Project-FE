@@ -4,18 +4,24 @@ import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { CartItem } from "@/types/cart";
 import type { ProductCard } from "@/types/product";
+import { DEFAULT_BUDGET } from "@/lib/budget";
 
 const CART_STORAGE_KEY = "cart";
+const BUDGET_STORAGE_KEY = "budget";
 
 // 장바구니 상태 및 기능을 관리하는 훅 (CartProvider 내부 전용)
 function useCartState() {
   const [carts, setCarts] = useState<CartItem[]>([]);
+  // 바텀 시트와 장바구니 게이지가 함께 쓰는 예산
+  const [budget, setBudget] = useState(DEFAULT_BUDGET);
   const [isLoaded, setIsLoaded] = useState(false);
 
   // 처음 한 번: 저장된 장바구니 불러오기
   useEffect(() => {
     const saved = localStorage.getItem(CART_STORAGE_KEY);
     if (saved) setCarts(JSON.parse(saved));
+    const savedBudget = Number(localStorage.getItem(BUDGET_STORAGE_KEY));
+    if (savedBudget > 0) setBudget(savedBudget);
     setIsLoaded(true);
   }, []);
 
@@ -25,6 +31,11 @@ function useCartState() {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(carts));
     }
   }, [carts, isLoaded]);
+
+  // 예산이 바뀔 때마다 저장
+  useEffect(() => {
+    if (isLoaded) localStorage.setItem(BUDGET_STORAGE_KEY, String(budget));
+  }, [budget, isLoaded]);
 
   // 상품을 장바구니에 추가하는 함수
   function addToCart(product: ProductCard) {
@@ -104,6 +115,8 @@ function useCartState() {
     selectedTotal,
     toggleAll,
     removeSelected,
+    budget,
+    setBudget,
   };
 }
 

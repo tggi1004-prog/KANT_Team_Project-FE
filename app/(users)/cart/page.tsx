@@ -2,7 +2,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/components/cart/CartProvider";
-import { useState } from "react";
 
 export default function CartPage() {
   const {
@@ -13,6 +12,8 @@ export default function CartPage() {
     selectedTotal,
     toggleAll,
     removeSelected,
+    budget,
+    setBudget,
   } = useCart();
 
   function handleRemoveSelected() {
@@ -28,8 +29,6 @@ export default function CartPage() {
 
   const totalCount = carts.length;
   const selectedCount = carts.filter((item) => item.selected).length;
-
-  const [budget, setBudget] = useState(200000);
 
   const rate = budget === 0 ? 0 : (selectedTotal / budget) * 100;
 
