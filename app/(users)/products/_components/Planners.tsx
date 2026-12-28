@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   useTransition,
+  type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Box, Armchair } from "lucide-react";
@@ -40,10 +41,12 @@ export default function Planners({
   shelf,
   source,
   mode,
+  filters,
 }: {
   shelf?: Shelf;
   source: string;
   mode?: Mode;
+  filters: ReactNode;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -92,57 +95,59 @@ export default function Planners({
   }
 
   return (
-    <section
-      ref={panel}
-      tabIndex={-1}
-      aria-label="내 공간에 놓아보기"
-      aria-busy={pending}
-      className={
-        "mb-6 scroll-mt-20 rounded-3xl outline-none " +
-        (mode ? "bg-card px-3 pb-5 sm:px-6" : "bg-primary/7")
-      }
-    >
-      <div
-        className={
-          mode
-            ? "flex items-center gap-4 sm:gap-8"
-            : "grid grid-cols-2 p-1.5 gap-1"
-        }
+    <>
+      <div className="lg:flex lg:gap-3">
+        <div className="min-w-0 flex-1">{filters}</div>
+        <div className="mb-3 grid shrink-0 grid-cols-2 gap-2 lg:flex lg:py-1">
+          {modes.map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-controls="planner"
+              aria-expanded={mode === id}
+              data-planner-toggle
+              onClick={() => change(mode === id ? undefined : id)}
+              className="flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-primary bg-primary px-3 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90 aria-expanded:bg-card aria-expanded:text-primary lg:h-10 lg:px-4"
+            >
+              <Icon size={16} aria-hidden className="max-[360px]:hidden" />
+              {label}
+              <ChevronDown
+                size={15}
+                aria-hidden
+                className={mode === id ? "rotate-180" : ""}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+      <section
+        ref={panel}
+        tabIndex={-1}
+        hidden={!mode}
+        aria-label="내 공간에 놓아보기"
+        aria-busy={pending}
+        className="mb-6 scroll-mt-20 rounded-3xl bg-card px-3 pb-5 outline-none sm:px-6"
       >
-        {modes.map(({ id, label, Icon }) => (
+        <div className="flex min-h-14 items-center justify-between">
+          <h2 className="font-semibold text-primary">
+            {modes.find(({ id }) => id === mode)?.label}
+          </h2>
           <button
-            key={id}
-            aria-controls="planner"
-            aria-pressed={mode === id}
-            data-planner-toggle
-            onClick={() => change(id)}
-            className={
-              "flex cursor-pointer items-center justify-center gap-1.5 text-sm font-semibold sm:text-base max-[360px]:[&>svg]:hidden " +
-              (mode
-                ? "min-h-14 border-b-2 border-transparent text-muted-foreground aria-pressed:border-primary aria-pressed:text-primary"
-                : "min-h-11 rounded-full text-primary hover:bg-card")
-            }
-          >
-            <Icon size={17} aria-hidden />
-            {label}
-          </button>
-        ))}
-        {mode && (
-          <button
+            type="button"
             aria-expanded
             aria-controls="planner"
             data-planner-toggle
             onClick={() => change()}
-            className="ml-auto min-h-11 flex items-center gap-1 text-sm text-muted-foreground cursor-pointer hover:text-primary"
+            className="flex min-h-11 cursor-pointer items-center gap-1 text-sm text-muted-foreground hover:text-primary"
           >
             접기 <ChevronDown size={16} className="rotate-180" />
           </button>
-        )}
-      </div>
-      <div id="planner" key={visit} hidden={!mode} className="border-t pt-1">
-        <PlannerTools mode={mode} source={source} shelf={shelf} />
-      </div>
-    </section>
+        </div>
+        <div id="planner" key={visit} className="border-t pt-1">
+          <PlannerTools mode={mode} source={source} shelf={shelf} />
+        </div>
+      </section>
+    </>
   );
 }
 

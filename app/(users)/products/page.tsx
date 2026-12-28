@@ -97,8 +97,10 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
         </div>
       </div>
 
-      <FilterBar applied={options} brands={brands} planner={planner} />
       <Planners
+        filters={
+          <FilterBar applied={options} brands={brands} planner={planner} />
+        }
         mode={planner}
         shelf={shelf}
         source={listHref(
