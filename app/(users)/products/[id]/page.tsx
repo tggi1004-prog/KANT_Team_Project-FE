@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
 import { hasProductLike } from "@/lib/members";
+import { countProductLikes } from "@/lib/likes";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -70,7 +71,10 @@ async function ProductDetail({ params }: Props) {
 
   // 비회원도 상품을 볼 수 있으며 찜 여부는 로그인한 회원만 조회한다.
   const member = await getCurrentUser();
-  const liked = member ? await hasProductLike(member.id, product.id) : false;
+  const [liked, likeCount] = await Promise.all([
+    member ? hasProductLike(member.id, product.id) : false,
+    countProductLikes(product.id),
+  ]);
 
   return (
     <div key={product.id}>
@@ -80,7 +84,7 @@ async function ProductDetail({ params }: Props) {
         <ProductImage src={product.image_url} name={product.name} />
 
         {/* 오른쪽 상품 정보 및 수량 선택 */}
-        <ProductInfo product={product} liked={liked} />
+        <ProductInfo product={product} liked={liked} likeCount={likeCount} />
       </section>
 
       {/* 하단 상품 상세 정보 및 배송 안내 */}

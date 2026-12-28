@@ -165,7 +165,7 @@ export function DetailView({ pkg, viewer }: { pkg: PackageView; viewer: Viewer }
                       수정하기
                     </Link>
                   )}
-                  {canDelete && <DeleteBoxButton id={pkg.id} name={pkg.name} />}
+                  {canDelete && <DeleteBoxButton id={pkg.id} />}
                 </div>
               )}
             </div>
