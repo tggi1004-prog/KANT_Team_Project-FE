@@ -35,7 +35,40 @@ export async function login(
     return "이용할 수 없는 계정입니다.";
   }
 
-  redirect("/");
+  const next = formData.get("next");
+
+  let redirectPath = "/";
+
+  if (
+    typeof next === "string" &&
+    next.startsWith("/") &&
+    !next.startsWith("//") &&
+    !next.includes("\\") &&
+    !/[\r\n\t]/.test(next)
+  ) {
+    try {
+      // 내부 경로 검증
+      const base = "https://internal.invalid";
+      const url = new URL(next, base);
+
+      // 복귀를 허용하는 페이지 검사
+      if (
+        url.origin === base &&
+        (/^\/(products|packages|search|cart|checkout|mypage|room)(\/|$)/.test(
+          url.pathname,
+        ) ||
+          /^\/orders\/[^/]+\/complete\/?$/.test(url.pathname))
+      ) {
+        // 기존 주소와 검색 조건 유지
+        redirectPath = url.pathname + url.search;
+      }
+    } catch {
+      redirectPath = "/";
+    }
+  }
+
+  // 로그인 성공 후 이전 페이지 복귀
+  redirect(redirectPath);
 }
 
 // 현재 브라우저의 세션 종료
