@@ -4,10 +4,16 @@ import { useState, useLayoutEffect } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import LoadingPage from "@/app/loading";
 
 const RoomPlanner = dynamic(() => import("./_components/RoomPlanner"), {
   ssr: false,
-  loading: () => <p role="status">방을 불러오는 중…</p>,
+  loading: () => (
+    <div className="flex min-h-96 flex-col overflow-hidden rounded-[20px]">
+      <LoadingPage />
+      <span className="sr-only">방을 불러오는 중…</span>
+    </div>
+  ),
 });
 
 export default function RoomPage() {
