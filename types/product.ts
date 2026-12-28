@@ -17,7 +17,7 @@ export type ProductCard = Pick<
   | "review_count"
   | "tags"
   | "image_url"
->;
+> & { like_count?: number };
 
 export type ProductSort = "latest" | "price_asc" | "price_desc" | "popular";
 

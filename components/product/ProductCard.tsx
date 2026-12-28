@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Heart } from "lucide-react";
 import BhBadge from "@/components/ui/common/BhBadge";
 import { formatPrice } from "@/lib/format";
 import type { ProductCard as ProductCardData } from "@/types/product";
@@ -56,9 +57,20 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
         <h3 className="line-clamp-2 text-sm font-medium">{product.name}</h3>
         <p className="font-bold">{formatPrice(product.price)}</p>
         <p className="text-xs text-muted-foreground">{formatSize(product)}</p>
-        {product.rating !== null && (
-          <p className="text-xs text-muted-foreground">
-            ★ {product.rating.toFixed(1)} ({product.review_count ?? 0})
+        {(product.rating !== null || product.like_count !== undefined) && (
+          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+            {product.rating !== null && (
+              <span>
+                ★ {product.rating.toFixed(1)} ({product.review_count ?? 0})
+              </span>
+            )}
+            {product.like_count !== undefined && (
+              <span className="inline-flex items-center gap-0.5">
+                <Heart className="size-3" aria-hidden="true" />
+                <span className="sr-only">찜</span>
+                {product.like_count}
+              </span>
+            )}
           </p>
         )}
       </div>

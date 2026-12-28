@@ -1,6 +1,6 @@
 import "server-only"; // 서버 전용 (클라이언트 import 시 빌드 에러)
 import { pool } from "@/lib/db";
-import { RECOMMEND_ORDER } from "@/lib/product-score";
+import { productLikeCount, RECOMMEND_ORDER } from "@/lib/product-score";
 import type { ProductRow } from "@/types/db";
 import type {
   GetProductsOptions,
@@ -20,8 +20,7 @@ const Sorts: Record<ProductSort, string> = {
 };
 
 // 목록 카드용 컬럼만 조회
-const CARD_COLUMNS =
-  "id, store, brand, name, category, price, stock, width_cm, depth_cm, height_cm, rating, review_count, tags, image_url";
+const CARD_COLUMNS = `id, store, brand, name, category, price, stock, width_cm, depth_cm, height_cm, rating, review_count, tags, image_url, ${productLikeCount("products")} AS like_count`;
 
 // 상품 1개 조회 (숨김은 null)
 // 주의: id가 숫자 형태가 아니면 DB 에러 → 호출 전에 검증
