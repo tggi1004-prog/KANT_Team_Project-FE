@@ -10,6 +10,16 @@ import Link from "next/link";
 import { placeOrder } from "./actions";
 import { useRouter } from "next/navigation";
 
+// 다음 우편번호 서비스 스크립트가 window에 추가하는 값
+type DaumWindow = Window &
+  typeof globalThis & {
+    daum: {
+      Postcode: new (options: {
+        oncomplete: (result: { zonecode: string; address: string }) => void;
+      }) => { open: () => void };
+    };
+  };
+
 export default function CheckoutPage() {
   const { carts, selectedTotal, removeFromCart, removeSelected } = useCart();
   const { discount, payable } = getBenefitStatus(selectedTotal);
@@ -33,8 +43,8 @@ export default function CheckoutPage() {
     zipCode.trim() !== "";
 
   function handleAddressSearch() {
-    new (window as any).daum.Postcode({
-      oncomplete: function (result: any) {
+    new (window as DaumWindow).daum.Postcode({
+      oncomplete: function (result) {
         setZipCode(result.zonecode);
         setAddress(result.address);
       },
