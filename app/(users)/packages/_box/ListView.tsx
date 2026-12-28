@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
-import { PackagePlus } from "lucide-react";
+import { Heart, PackagePlus } from "lucide-react";
 import { cn } from "cn";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import BhBadge from "@/components/ui/common/BhBadge";
@@ -90,7 +90,14 @@ export function BoxCard({ pkg, viewer = null, compact = false }: { pkg: PackageV
                 />
               ))}
             </div>
-            <p className="mt-2 text-right text-base font-extrabold tabular-nums">{formatPrice(total)}</p>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-muted-foreground tabular-nums">
+                <Heart className="size-3.5" aria-hidden />
+                <span className="sr-only">찜</span>
+                {pkg.likeCount}
+              </span>
+              <p className="text-base font-extrabold tabular-nums">{formatPrice(total)}</p>
+            </div>
           </div>
         ) : (
           <div className={cn(s.label, "mt-5 space-y-3 p-4 text-left")}>
@@ -247,7 +254,7 @@ function SortToggle({ value }: { value: PackageSort }) {
       {(
         [
           ["latest", "최신순"],
-          ["popular", "인기순"],
+          ["popular", "찜 많은순"],
         ] as const
       ).map(([key, text]) => (
         <ToggleGroupItem

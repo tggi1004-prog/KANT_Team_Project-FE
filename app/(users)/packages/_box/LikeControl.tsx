@@ -45,7 +45,7 @@ export function LikeControl({ pkg, viewer, compact = false }: { pkg: PackageView
           <Link href="/login" className="text-secondary underline underline-offset-2">
             로그인
           </Link>
-          하면 좋아요를 누를 수 있어요
+          하면 찜할 수 있어요
         </span>
       )}
       {error && (

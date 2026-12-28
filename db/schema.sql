@@ -129,7 +129,8 @@ create table if not exists public.orders (
   user_id            uuid not null references public.profiles (id) on delete restrict,
   package_id         uuid references public.packages (id) on delete set null,
   status             text not null default 'paid' check (status in ('paid', 'cancelled')),
-  total_amount       int  not null check (total_amount >= 0),
+  total_amount       int  not null check (total_amount >= 0),  -- 실제 결제 금액(할인을 뺀 뒤)
+  discount_amount    int  not null default 0 check (discount_amount >= 0),  -- 혜택 할인
   payment_method     text not null default 'mock_card' check (payment_method in ('mock_card')),
   paid_at            timestamptz not null default now(),
   recipient_name     text not null check (char_length(recipient_name) <= 30),
@@ -139,6 +140,10 @@ create table if not exists public.orders (
   created_at         timestamptz not null default now(),
   constraint orders_user_client_request_key unique (user_id, client_request_id)
 );
+
+-- 예전에 만든 orders 테이블에도 할인 칸을 추가해요(다시 실행해도 안전).
+alter table public.orders
+  add column if not exists discount_amount int not null default 0 check (discount_amount >= 0);
 
 create index if not exists orders_user_created_idx on public.orders (user_id, created_at desc);
 
@@ -353,12 +358,30 @@ $$;
 -- 모의 결제라 주문이 만들어지는 순간 결제 완료(paid)예요. 결제 함수는 따로 없어요.
 -- =====================================================================
 
+-- benefit_discount: 상품 금액에 맞는 혜택 할인. 달성한 것 중 가장 큰 하나만 받아요.
+--   화면에 보여 주는 lib/benefit.ts의 BENEFITS와 같아야 해요(tests/benefit.test.mjs가 확인).
+create or replace function public.benefit_discount(p_subtotal bigint)
+returns int
+language sql
+immutable
+set search_path = ''
+as $$
+  select case
+    when p_subtotal >= 150000 then 20000
+    when p_subtotal >= 50000 then 3000
+    when p_subtotal >= 30000 then 1000
+    else 0
+  end;
+$$;
+
 -- create_order: 주문 만들기 (보통은 아래 create_order_from_cart를 쓰세요)
 --   p_items 예: [{"product_id": 1, "quantity": 2}, {"product_id": 5, "quantity": 1}]
 --   - 가격·상품명은 DB의 products에서 읽어요(화면에서 보낸 가격은 안 믿음).
 --   - 같은 상품이 여러 번 들어오면 수량을 합쳐요(1~99).
 --   - 상품이 하나라도 없거나, 숨김이거나, 재고가 모자라면(품절 포함) 주문 전체가 실패해요.
---   - p_expected_total(화면에 보인 합계)을 보내면 DB 합계와 다를 때 실패해요.
+--   - 혜택 할인은 여기서 계산해요. total_amount에는 할인을 뺀 금액이 들어가요.
+--   - p_expected_total(화면에 보인 결제 금액)을 보내면 DB 금액과 다를 때 실패해요.
+--     할인을 모르는 예전 화면이 할인 전 합계를 보내도 받아 주고, 할인된 금액으로 저장해요.
 --   - 같은 p_client_request_id로 두 번 부르면 새로 만들지 않고 처음 주문 id를 돌려줘요(에러 없음).
 --   - 성공하면 재고를 줄여요. 재고가 0이 되면 그게 품절이에요.
 --   - 함수 하나가 한 트랜잭션이라 중간에 실패하면 전부 없던 일이 돼요.
@@ -381,6 +404,8 @@ declare
   v_lines      jsonb;
   v_line_count int;
   v_ok_count   int;
+  v_subtotal   bigint;
+  v_discount   int;
   v_total      bigint;
 begin
   if p_user_id is null or not public.is_active_user(p_user_id) then
@@ -443,7 +468,7 @@ begin
 
   -- 판매 가능 여부 확인 + 합계 계산
   select count(*), sum(p.price::bigint * (l ->> 'quantity')::int)
-    into v_ok_count, v_total
+    into v_ok_count, v_subtotal
     from jsonb_array_elements(v_lines) l
     join public.products p on p.id = (l ->> 'product_id')::bigint
    where p.sale_status = 'on_sale'
@@ -452,10 +477,12 @@ begin
   if v_ok_count <> v_line_count then
     raise exception '없는 상품, 숨김 상품, 또는 재고가 모자란(품절) 상품이 있어요';
   end if;
-  if v_total > 2147483647 then
+  if v_subtotal > 2147483647 then
     raise exception '주문 금액이 너무 커요';
   end if;
-  if p_expected_total is not null and p_expected_total <> v_total then
+  v_discount := public.benefit_discount(v_subtotal);
+  v_total := v_subtotal - v_discount;
+  if p_expected_total is not null and p_expected_total not in (v_total, v_subtotal) then
     raise exception '가격이 바뀌었어요 (화면 %원, 현재 %원)', p_expected_total, v_total;
   end if;
 
@@ -469,9 +496,9 @@ begin
   end if;
 
   -- 모의 결제: 만드는 순간 결제 완료
-  insert into public.orders (user_id, package_id, status, total_amount, payment_method, paid_at,
+  insert into public.orders (user_id, package_id, status, total_amount, discount_amount, payment_method, paid_at,
                              recipient_name, phone, address, client_request_id)
-  values (p_user_id, p_package_id, 'paid', v_total::int, 'mock_card', now(),
+  values (p_user_id, p_package_id, 'paid', v_total::int, v_discount, 'mock_card', now(),
           p_recipient_name, p_phone, p_address, p_client_request_id)
   on conflict (user_id, client_request_id) do nothing
   returning id into v_order_id;
@@ -686,6 +713,7 @@ declare
   fns text[] := array[
     'public.is_active_user(uuid)',
     'public.is_admin(uuid)',
+    'public.benefit_discount(bigint)',
     'public.create_order(uuid, jsonb, text, text, text, uuid, uuid, int)',
     'public.create_order_from_cart(uuid, text, text, text, uuid, int, uuid)',
     'public.cancel_order(uuid, uuid)',

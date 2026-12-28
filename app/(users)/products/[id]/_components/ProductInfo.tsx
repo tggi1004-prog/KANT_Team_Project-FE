@@ -20,9 +20,10 @@ const stores: Record<ProductRow["store"], string> = {
 type Props = {
   product: ProductRow;
   liked: boolean;
+  likeCount: number;
 };
 
-export default function ProductInfo({ product, liked }: Props) {
+export default function ProductInfo({ product, liked, likeCount }: Props) {
   // 판매 상태가 판매 중이고 재고가 1개 이상이면 구매 가능
   const available = product.sale_status === "on_sale" && product.stock > 0;
 
@@ -101,7 +102,7 @@ export default function ProductInfo({ product, liked }: Props) {
       {/* 사용자 공간 정보 및 적합 여부 비교 기능 연결 예정 */}
 
       {/* 수량 선택과 장바구니 담기, 찜 기능을 제공한다. */}
-      <QuantitySelector product={product} liked={liked} />
+      <QuantitySelector product={product} liked={liked} likeCount={likeCount} />
     </article>
   );
 }

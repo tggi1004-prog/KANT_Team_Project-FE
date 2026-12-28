@@ -93,7 +93,9 @@ export type OrderRow = {
   user_id: string;
   package_id: string | null;
   status: OrderStatus;
+  /** 실제 결제 금액(할인을 뺀 뒤) */
   total_amount: number;
+  discount_amount: number;
   payment_method: PaymentMethod;
   paid_at: Date;
   recipient_name: string;

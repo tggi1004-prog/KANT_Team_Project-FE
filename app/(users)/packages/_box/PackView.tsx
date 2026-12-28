@@ -488,7 +488,7 @@ export function PackView({
               </BoxButton>
               {editing && (
                 <div className="flex justify-center border-t border-dashed border-border pt-5">
-                  <DeleteBoxButton id={editing.id} name={editing.name} />
+                  <DeleteBoxButton id={editing.id} />
                 </div>
               )}
             </form>

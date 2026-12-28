@@ -62,6 +62,11 @@ async function OrderContent({
           </li>
         ))}
       </ul>
+      {order.discount_amount > 0 && (
+        <p className="mt-6 flex justify-between">
+          혜택 할인 <span>-{won(order.discount_amount)}</span>
+        </p>
+      )}
       {/* 취소된 주문도 원래 결제 금액을 보존하고 표시 문구만 변경한다. */}
       <p className="my-6 flex justify-between text-lg font-bold">
         {order.status === "paid" ? "총 결제 금액" : "취소 금액"}{" "}

@@ -4,15 +4,14 @@ import { useState, useTransition } from "react";
 import { Heart, Minus, Plus } from "lucide-react";
 import type { ProductRow } from "@/types/db";
 import { useCart } from "@/components/cart/CartProvider";
-import { BudgetBar } from "@/components/cart/BudgetBar";
 import AddToCartButton from "@/components/cart/AddToCartButton";
 import { saveProductLike } from "../actions";
 
 const won = (amount: number) => amount.toLocaleString("ko-KR") + "원";
 
-type Props = { product: ProductRow; liked: boolean };
+type Props = { product: ProductRow; liked: boolean; likeCount: number };
 
-export default function QuantitySelector({ product, liked }: Props) {
+export default function QuantitySelector({ product, liked, likeCount }: Props) {
   const { carts, changeQuantity } = useCart();
   const [draft, setDraft] = useState("1");
   const [message, setMessage] = useState("");
@@ -30,8 +29,6 @@ export default function QuantitySelector({ product, liked }: Props) {
       );
   const quantity = Math.min(limit, Math.max(1, Number(draft) || 1));
   const total = product.price * quantity;
-  // 장바구니에서 선택을 푼 상품은 더 담아도 합계에 들어가지 않는다.
-  const adding = existing && !existing.selected ? 0 : total;
 
   // 다시 입력하는 동안에만 빈칸을 허용하고 포커스를 잃으면 유효한 수량으로 복원한다.
   function editQuantity(input: string) {
@@ -113,18 +110,17 @@ export default function QuantitySelector({ product, liked }: Props) {
         </strong>
       </div>
 
-      <BudgetBar adding={adding} />
-
       <div className="flex items-stretch gap-3">
         <button
           type="button"
-          aria-label="상품 찜"
+          aria-label={`상품 찜 ${likeCount}개`}
           aria-pressed={liked}
           disabled={pending}
           onClick={toggleLike}
-          className="grid size-13 shrink-0 place-items-center rounded-lg border border-secondary text-secondary disabled:opacity-60"
+          className="flex h-13 min-w-13 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-secondary px-3 font-bold tabular-nums text-secondary disabled:opacity-60"
         >
           <Heart fill={liked ? "currentColor" : "none"} aria-hidden="true" />
+          {likeCount}
         </button>
         {limit > 0 ? (
           // 공통 버튼이 한 개를 담은 뒤 나머지 수량만 팀의 수량 변경 함수로 추가한다.

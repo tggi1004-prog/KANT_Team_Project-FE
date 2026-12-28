@@ -85,10 +85,13 @@ export async function getMemberOrder(userId: string, orderId: string) {
   // 이후 상품 가격이 변경되어도 기존 주문 내역을 유지
   const result = await pool.query<
     Summary &
-      Pick<OrderRow, "recipient_name" | "phone" | "address"> & { items: Item[] }
+      Pick<
+        OrderRow,
+        "discount_amount" | "recipient_name" | "phone" | "address"
+      > & { items: Item[] }
   >(
     `SELECT o.id, o.status, o.total_amount, o.paid_at,
-            o.recipient_name, o.phone, o.address,
+            o.discount_amount, o.recipient_name, o.phone, o.address,
             COALESCE(json_agg(json_build_object(
               'product_name', i.product_name, 'unit_price', i.unit_price,
               'quantity', i.quantity
@@ -116,6 +119,14 @@ export async function cancelMemberOrder(userId: string, orderId: string) {
 }
 
 // 상품 찜만 확인한다. 같은 테이블의 패키지 좋아요는 변경하지 않는다.
+export async function likedProductIds(userId: string, ids: number[]) {
+  const { rows } = await pool.query<{ product_id: number }>(
+    "SELECT product_id FROM public.likes WHERE user_id = $1 AND product_id = ANY($2::bigint[])",
+    [userId, ids],
+  );
+  return new Set(rows.map(row => row.product_id));
+}
+
 export async function hasProductLike(userId: string, productId: number) {
   const result = await pool.query(
     "SELECT 1 FROM public.likes WHERE user_id = $1 AND product_id = $2",

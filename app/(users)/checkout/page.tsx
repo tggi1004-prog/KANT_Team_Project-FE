@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
+import { getBenefitStatus } from "@/lib/benefit";
 import { CreditCard, Truck, Wallet } from "lucide-react";
 import Script from "next/script";
 import Link from "next/link";
@@ -11,6 +12,7 @@ import { useRouter } from "next/navigation";
 
 export default function CheckoutPage() {
   const { carts, selectedTotal, removeFromCart, removeSelected } = useCart();
+  const { discount, payable } = getBenefitStatus(selectedTotal);
   const orderItems = carts.filter((item) => item.selected);
   const [recipientName, setRecipientName] = useState("");
   const [phone, setPhone] = useState("");
@@ -49,7 +51,7 @@ export default function CheckoutPage() {
   async function handlePayment() {
     if (!canSubmit) return;
     const method = paymentMethod === "card" ? "신용카드" : "간편결제";
-    const amount = selectedTotal.toLocaleString("ko-KR");
+    const amount = payable.toLocaleString("ko-KR");
     const confirmed = window.confirm(
       `${method}로 ${amount}원 모의 결제를 진행할까요?\n실제 청구는 없어요.`,
     );
@@ -65,7 +67,7 @@ export default function CheckoutPage() {
         `${address} ${detailAddress}`,
         items,
         requestId,
-        selectedTotal,
+        payable,
       );
       if ("error" in result) {
         setPaying(false);
@@ -280,13 +282,19 @@ export default function CheckoutPage() {
                 <span>상품 금액</span>
                 <span>{selectedTotal.toLocaleString()}원</span>
               </div>
+              {discount > 0 && (
+                <div className="mb-3 flex items-center justify-between pt-2 font-semibold text-primary">
+                  <span>혜택 할인</span>
+                  <span>-{discount.toLocaleString()}원</span>
+                </div>
+              )}
               <div className="mb-3 flex items-center justify-between pt-2">
                 <span>배송비</span>
                 <span>0원</span>
               </div>
               <div className="border-t border-border flex items-center justify-between pt-2 text-lg font-bold text-primary">
                 <span>합계</span>
-                <span>{selectedTotal.toLocaleString()}원</span>
+                <span>{payable.toLocaleString()}원</span>
               </div>
               {/* 결제 */}
 
@@ -298,7 +306,7 @@ export default function CheckoutPage() {
               >
                 {isPaying
                   ? "결제 중..."
-                  : `${selectedTotal.toLocaleString()}원 결제하기`}
+                  : `${payable.toLocaleString()}원 결제하기`}
               </button>
             </div>
           </div>
