@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LoginLink from "@/components/auth/LoginLink";
 import { useBox } from "./BoxContext";
 import { boxLinkClass } from "./ui";
 
@@ -19,9 +20,7 @@ export function NotMine({ id, loggedIn }: { id: string; loggedIn: boolean }) {
           패키지 보기
         </Link>
         {!loggedIn && (
-          <Link href="/login" className={boxLinkClass("soft")}>
-            로그인
-          </Link>
+          <LoginLink className={boxLinkClass("soft")} />
         )}
       </div>
     </div>

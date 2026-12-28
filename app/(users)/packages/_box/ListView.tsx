@@ -162,7 +162,7 @@ function Blurb({ text, official, author }: { text: string; official: boolean; au
     if (!box || !probe || !probeText) return;
     const chars = Array.from(text);
     const fit = () => {
-      const limit = box.clientHeight + 1;
+      const limit = parseFloat(getComputedStyle(box).maxHeight) + 1;
       const fits = (n: number) => {
         probeText.textContent = n === chars.length ? text : `${chars.slice(0, n).join("").trimEnd()}…`;
         return probe.offsetHeight <= limit;
@@ -185,7 +185,7 @@ function Blurb({ text, official, author }: { text: string; official: boolean; au
 
   return (
     <div className="relative">
-      <p ref={boxRef} className="h-10 overflow-hidden text-sm leading-5 text-muted-foreground">
+      <p ref={boxRef} className="max-h-10 overflow-hidden text-sm leading-5 text-muted-foreground sm:h-10">
         {shown}
         <Byline official={official} author={author} spaced={shown !== ""} />
       </p>
@@ -223,7 +223,7 @@ function EmptyShelf({ text, cta }: { text: string; cta?: boolean }) {
 function Shelf({ packages, viewer, empty, cta }: { packages: PackageView[]; viewer: Viewer; empty: string; cta?: boolean }) {
   if (packages.length === 0) return <EmptyShelf text={empty} cta={cta} />;
   return (
-    <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2">
+    <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
       {packages.map((p) => (
         <BoxCard key={p.id} pkg={p} viewer={viewer} />
       ))}
@@ -282,9 +282,9 @@ export function ListView({
 }) {
   const { paths } = useBox();
   return (
-    <div className="space-y-16">
-      <header className="flex flex-wrap items-end justify-between gap-6">
-        <div className="space-y-2">
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-5">
+        <div className="space-y-1">
           <p className="text-sm font-bold text-[#a86f39]">자취 꿀템을 한 상자에 담았어요</p>
           <h1 className="font-title text-3xl">추천 패키지</h1>
           <p className="text-sm text-muted-foreground">마음에 드는 상자를 열어 보세요. 필요 없는 물건은 빼 둘 수 있어요.</p>
@@ -294,7 +294,7 @@ export function ListView({
         </Link>
       </header>
 
-      <section aria-labelledby="official-title" className="space-y-6">
+      <section aria-labelledby="official-title" className="space-y-5">
         <div className="space-y-1">
           <h2 id="official-title" className="text-xl font-bold">
             방한칸 추천
@@ -304,8 +304,8 @@ export function ListView({
         <Shelf packages={official} viewer={viewer} empty="아직 방한칸이 만든 패키지가 없어요." />
       </section>
 
-      <section aria-labelledby="user-title" className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <section aria-labelledby="user-title" className="space-y-5 pt-7">
+        <div className="flex flex-wrap items-end justify-between gap-5">
           <div className="space-y-1">
             <h2 id="user-title" className="text-xl font-bold">
               유저 추천

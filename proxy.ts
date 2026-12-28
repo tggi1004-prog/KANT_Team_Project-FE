@@ -57,7 +57,13 @@ export async function proxy(request: NextRequest) {
       request: { headers: request.headers },
     });
   } else if (requiresLogin && (error || !data?.claims?.sub)) {
-    response = NextResponse.redirect(new URL("/login", request.url), 303);
+    const loginUrl = new URL("/login", request.url);
+
+    loginUrl.searchParams.set(
+      "next",
+      request.nextUrl.pathname + request.nextUrl.search,
+    );
+    response = NextResponse.redirect(loginUrl, 303);
   } else {
     response = NextResponse.next({ request: { headers: request.headers } });
   }

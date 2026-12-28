@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import LoginLink from "@/components/auth/LoginLink";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
 import type { PackageView } from "@/types/package";
@@ -42,9 +42,7 @@ export function LikeControl({ pkg, viewer, compact = false }: { pkg: PackageView
     <span className="inline-flex flex-wrap items-center gap-2">
       {askLogin && (
         <span role="status" className="text-xs font-semibold text-muted-foreground">
-          <Link href="/login" className="text-secondary underline underline-offset-2">
-            로그인
-          </Link>
+          <LoginLink className="text-secondary underline underline-offset-2" />
           하면 찜할 수 있어요
         </span>
       )}

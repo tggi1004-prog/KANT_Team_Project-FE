@@ -269,3 +269,14 @@ export async function setPackageLike(
     return { ok: true, data: { liked, likeCount: rows[0].count } };
   });
 }
+
+export async function listLikedPackages(viewerId: string): Promise<PackageView[]> {
+  const { rows } = await pool.query<ViewRow>(
+    `${VIEW_SELECT}
+      JOIN public.likes ml ON ml.package_id = p.id AND ml.user_id = $1::uuid
+      WHERE p.is_public OR p.user_id = $1::uuid
+      ORDER BY ml.created_at DESC, p.id DESC`,
+    [viewerId],
+  );
+  return rows.map((row) => toView(row, viewerId));
+}

@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Box, UserRound, UserRoundPen } from "lucide-react";
+import { Box, Heart, UserRound, UserRoundPen } from "lucide-react";
 
 // 내 주문은 마이페이지의 기본 경로다. 회원 탈퇴는 일반 메뉴와 분리해 아래에 표시한다.
 const menus = [
   { href: "/mypage", label: "내 주문", icon: Box },
+  { href: "/mypage/likes", label: "찜 목록", icon: Heart },
   { href: "/mypage/profile", label: "내 정보 수정", icon: UserRoundPen },
 ];
 
@@ -23,7 +24,7 @@ export default function Sidebar({ nickname, email }: { nickname: string; email?:
           <p className="text-xs text-muted-foreground wrap-anywhere">{email}</p>
         </div>
       </div>
-      <nav aria-label="마이페이지" className="mt-4 grid grid-cols-2 gap-1 text-sm md:grid-cols-1">
+      <nav aria-label="마이페이지" className="mt-4 grid grid-cols-3 gap-1 text-sm md:grid-cols-1">
         {menus.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}

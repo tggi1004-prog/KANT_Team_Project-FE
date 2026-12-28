@@ -12,6 +12,7 @@ import SortSelect from "./_components/SortSelect";
 import CardActions from "./_components/CardActions";
 import { getCurrentUser } from "@/lib/auth";
 import { likedProductIds } from "@/lib/members";
+import { autoCategory, parsePlanner } from "@/lib/planner";
 
 import { listHref, productFilters } from "./filters";
 
@@ -24,7 +25,7 @@ export default function ProductsPage({
 }) {
   // cacheComponents가 켜져 있어 DB를 읽는 부분은 Suspense 안에 둡니다. (기다리는 동안 fallback 표시)
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:py-8">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-2 md:gap-3 px-4 py-5 sm:py-8">
       <Suspense
         fallback={
           <p role="status" className="py-12 text-center text-muted-foreground">
@@ -44,14 +45,12 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
 
   const options = productFilters(params);
   const { q, category, sort, shelf, brand, minPrice, maxPrice } = options;
-  const planner =
-    params.planner === "storage" || params.planner === "room"
-      ? params.planner
-      : undefined;
+  const planner = parsePlanner(params.planner);
+  const auto = autoCategory({ planner, category, auto: params.auto });
   const page = Number(params.page);
   let current =
     Number.isSafeInteger(page) && page >= 1 && page <= 1000000 ? page : 1;
-  const base = { category, sort, planner };
+  const base = { category, sort, planner, auto };
   const sales = { brand, minPrice, maxPrice };
   const filters = { ...base, ...sales, ...shelf };
   const [result, brands] = await Promise.all([
@@ -81,7 +80,7 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
   };
   return (
     <>
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="shrink-0 font-title text-2xl text-primary">꿀템 목록</h1>
         <div className="w-full sm:max-w-lg">
           <SearchBox
@@ -91,6 +90,7 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
               q,
               ...filters,
               planner: undefined,
+              auto: undefined,
               page: current,
             })}
           />
@@ -99,16 +99,22 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
 
       <Planners
         filters={
-          <FilterBar applied={options} brands={brands} planner={planner} />
+          <FilterBar
+            applied={options}
+            brands={brands}
+            planner={planner}
+            auto={auto}
+          />
         }
         mode={planner}
+        auto={auto}
         shelf={shelf}
         source={listHref(
           { q, category, sort, ...sales },
           "/products/storage-options",
         )}
       />
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-1 lg:mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-1">
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {planner ? "전체 검색 결과" : "총"}{" "}
           <strong className="text-foreground">{total}</strong>개

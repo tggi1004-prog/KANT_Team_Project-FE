@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ShoppingCart } from "lucide-react";
 import { login } from "./action";
 
@@ -10,6 +11,16 @@ const inputStyle =
 
 export default function LoginPage() {
   // 기존 서버 액션의 검증 결과를 보여 주고 제출 중 중복 요청을 막는다.
+
+  return (
+    <Suspense fallback={<p>로그인 화면을 불러오는 중입니다.</p>}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+function LoginForm() {
+  const searchParams = useSearchParams();
+  const next = searchParams.get("next") ?? "/";
   const [message, action, pending] = useActionState(login, "");
 
   return (
@@ -18,6 +29,8 @@ export default function LoginPage() {
         action={action}
         className="grid w-full max-w-md gap-5 rounded-2xl border border-border bg-card p-6 sm:p-10"
       >
+        <input type="hidden" name="next" value={next} />
+
         <header className="text-center">
           <h1 className="font-title text-3xl font-bold">로그인</h1>
         </header>
