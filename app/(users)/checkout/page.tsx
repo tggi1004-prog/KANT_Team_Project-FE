@@ -192,6 +192,7 @@ export default function CheckoutPage() {
                   <input
                     placeholder="이름"
                     value={recipientName}
+                    maxLength={30}
                     onChange={(e) => setRecipientName(e.target.value)}
                     className="w-full border border-border rounded-lg px-3 py-2 text-sm"
                     required
@@ -205,6 +206,7 @@ export default function CheckoutPage() {
                     type="tel"
                     placeholder="010-1234-5678"
                     value={phone}
+                    maxLength={20}
                     onChange={(e) => setPhone(e.target.value)}
                     className="w-full border border-border rounded-lg px-3 py-2 text-sm"
                     required
@@ -244,6 +246,7 @@ export default function CheckoutPage() {
                     <input
                       placeholder="상세 주소"
                       value={detailAddress}
+                      maxLength={100}
                       onChange={(e) => setDetailAddress(e.target.value)}
                       className="w-full border border-border rounded-lg px-3 py-2 text-sm"
                     />
