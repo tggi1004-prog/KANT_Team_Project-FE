@@ -12,6 +12,7 @@ const CATEGORY_LABELS: Record<CategorySlice["category"], string> = {
   lighting: "조명",
   furniture: "가구",
   living: "생활",
+  fabric: "패브릭",
   other: "기타",
   unknown: "삭제된 상품",
 };

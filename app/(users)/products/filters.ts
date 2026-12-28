@@ -9,6 +9,7 @@ export const CATEGORIES: { value: ProductCategory; label: string }[] = [
   { value: "furniture", label: "가구" },
   { value: "bath-cleaning", label: "욕실·청소" },
   { value: "living", label: "생활" },
+  { value: "fabric", label: "패브릭" },
 ];
 export const SORTS: ProductSort[] = [
   "latest",
