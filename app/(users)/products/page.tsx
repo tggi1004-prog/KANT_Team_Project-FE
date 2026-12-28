@@ -6,6 +6,7 @@ import Link from "next/link";
 import SearchBox from "@/components/layout/SearchBox";
 import ProductCard from "@/components/product/ProductCard";
 import { productBrands, getProducts, PAGE_SIZE } from "@/lib/products";
+import Planners from "./_components/Planners";
 import FilterBar from "./_components/FilterBar";
 import SortSelect from "./_components/SortSelect";
 import CardActions from "./_components/CardActions";
@@ -43,10 +44,12 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
 
   const options = productFilters(params);
   const { q, category, sort, shelf, brand, minPrice, maxPrice } = options;
+  const planner =
+    params.planner === "storage" ? params.planner : undefined;
   const page = Number(params.page);
   let current =
     Number.isSafeInteger(page) && page >= 1 && page <= 1000000 ? page : 1;
-  const base = { category, sort };
+  const base = { category, sort, planner };
   const sales = { brand, minPrice, maxPrice };
   const filters = { ...base, ...sales, ...shelf };
   const [result, brands] = await Promise.all([
@@ -85,16 +88,26 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
             locationKey={listHref({
               q,
               ...filters,
+              planner: undefined,
               page: current,
             })}
           />
         </div>
       </div>
 
-      <FilterBar applied={options} brands={brands} />
+      <FilterBar applied={options} brands={brands} planner={planner} />
+      <Planners
+        mode={planner}
+        shelf={shelf}
+        source={listHref(
+          { q, category, sort, ...sales },
+          "/products/storage-options",
+        )}
+      />
       <div className="mb-3 flex flex-wrap items-center justify-between gap-1">
         <p className="text-sm text-muted-foreground" aria-live="polite">
-          총 <strong className="text-foreground">{total}</strong>개
+          {planner ? "전체 검색 결과" : "총"}{" "}
+          <strong className="text-foreground">{total}</strong>개
           <span className="sr-only">
             {" "}
             · {current}/{totalPages}페이지
@@ -108,7 +121,7 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
         <div className="py-12 text-center">
           <p>조건에 맞는 꿀템이 없어요.</p>
           <Link
-            href={listHref({ sort })}
+            href={listHref({ planner, sort })}
             className="mt-2 inline-block underline"
           >
             전체 꿀템 보기
