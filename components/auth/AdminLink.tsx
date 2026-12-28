@@ -13,7 +13,11 @@ export default async function AdminLink() {
       href="/admin"
       className="hidden rounded-lg px-3 py-2 font-semibold text-secondary transition-colors hover:bg-muted sm:block"
     >
+<<<<<<< HEAD
+      npm 관리자 페이지
+=======
       관리자 페이지
+>>>>>>> 298993295fb3e0b640720342646120850d81908a
     </Link>
   );
 }
