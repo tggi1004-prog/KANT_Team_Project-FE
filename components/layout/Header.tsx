@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
 import UserMenu from "@/components/auth/UserMenu";
 import styles from "./Header.module.css";
+import AdminLink from "@/components/auth/AdminLink";
 
 export default function Header() {
   return (
@@ -51,6 +52,9 @@ export default function Header() {
         {/* 오른쪽: 장바구니와 회원 메뉴 */}
         <div className="flex items-center">
           {/* CartBadge가 완성되면 이 링크 옆에 붙여요 */}
+          <Suspense fallback={null}>
+            <AdminLink />
+          </Suspense>
           <Link
             href="/cart"
             className="grid size-11 place-items-center rounded-lg transition-colors hover:bg-muted sm:block sm:size-auto sm:px-3 sm:py-2"

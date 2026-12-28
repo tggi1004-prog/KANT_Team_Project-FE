@@ -19,7 +19,7 @@ export default async function UserMenu() {
       {member.role === "admin" ? (
         <Link
           href="/admin"
-          className={`${itemStyle} font-semibold text-secondary`}
+          className={`${itemStyle} font-semibold text-secondary sm:hidden`}
         >
           관리자 페이지
         </Link>
