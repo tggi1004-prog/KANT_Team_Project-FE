@@ -1,5 +1,7 @@
 import "server-only"; // 서버 전용 (클라이언트 import 시 빌드 에러)
 import { pool } from "@/lib/db";
+import { usableSize } from "@/lib/dimensions";
+import { productLikeCount, RECOMMEND_ORDER } from "@/lib/product-score";
 import type { ProductRow } from "@/types/db";
 import type {
   GetProductsOptions,
@@ -15,12 +17,11 @@ const Sorts: Record<ProductSort, string> = {
   latest: "created_at DESC, id DESC",
   price_asc: "price ASC, id ASC",
   price_desc: "price DESC, id DESC",
-  popular: "review_count DESC NULLS LAST, rating DESC NULLS LAST, id DESC",
+  popular: RECOMMEND_ORDER,
 };
 
 // 목록 카드용 컬럼만 조회
-const CARD_COLUMNS =
-  "id, store, brand, name, category, price, stock, width_cm, depth_cm, height_cm, rating, review_count, tags, image_url";
+const CARD_COLUMNS = `id, store, brand, name, category, price, stock, width_cm, depth_cm, height_cm, rating, review_count, tags, image_url, ${productLikeCount("products")} AS like_count`;
 
 // 상품 1개 조회 (숨김은 null)
 // 주의: id가 숫자 형태가 아니면 DB 에러 → 호출 전에 검증
@@ -32,20 +33,13 @@ export async function getProductById(id: string): Promise<ProductRow | null> {
   return rows[0] ?? null;
 }
 
-// 상품 목록 조회: 현재 페이지 items + 전체 개수 total
-export async function getProducts(
-  options: GetProductsOptions = {},
-): Promise<{ items: ProductCard[]; total: number }> {
+function productQuery(options: GetProductsOptions) {
   // 잘못된 sort → 최신순
   const sortKey =
     options.sort && Object.hasOwn(Sorts, options.sort)
       ? options.sort
       : "latest";
   const orderBy = Sorts[sortKey];
-
-  // 잘못된 page → 1
-  const page =
-    Number.isInteger(options.page) && options.page! >= 1 ? options.page! : 1;
 
   // WHERE 조각과 값을 나란히 쌓음 ($n은 values.length로 결정)
   const where: string[] = [`sale_status = 'on_sale'`]; // 숨김 제외 항상 적용
@@ -62,7 +56,66 @@ export async function getProducts(
     const n = values.length;
     where.push(`(name ILIKE $${n} OR array_to_string(tags, ' ') ILIKE $${n})`);
   }
-  const whereSql = where.join(" AND ");
+  if (options.brand?.length) {
+    values.push(options.brand);
+    where.push(`btrim(brand) = ANY($${values.length}::text[])`);
+  }
+  if (options.minPrice !== undefined) {
+    values.push(options.minPrice);
+    where.push(`price >= $${values.length}`);
+  }
+  if (options.maxPrice !== undefined) {
+    values.push(options.maxPrice);
+    where.push(`price <= $${values.length}`);
+  }
+  if (options.shelf) {
+    const { width, depth, height } = usableSize(options.shelf);
+    values.push(height, Math.min(width, depth), Math.max(width, depth));
+    const n = values.length;
+    where.push(
+      "width_cm > 0 AND depth_cm > 0 AND height_cm > 0",
+      `height_cm <= $${n - 2}`,
+      `LEAST(width_cm, depth_cm) <= $${n - 1}`,
+      `GREATEST(width_cm, depth_cm) <= $${n}`,
+    );
+  }
+  return { whereSql: where.join(" AND "), orderBy, values };
+}
+
+export async function productBrands() {
+  const { rows } = await pool.query<{ brand: string }>(
+    "SELECT DISTINCT btrim(brand) AS brand FROM products WHERE sale_status='on_sale' AND btrim(brand) <> '' ORDER BY 1",
+  );
+  return rows.map((r) => r.brand);
+}
+
+export async function storageProducts(
+  options: GetProductsOptions,
+  ids?: number[],
+  likedBy?: string,
+) {
+  const { whereSql, orderBy, values } = productQuery(options);
+  if (likedBy) values.push(likedBy);
+  const liked = likedBy
+    ? ` AND EXISTS (SELECT 1 FROM public.likes WHERE user_id = $${values.length} AND product_id = products.id)`
+    : "";
+  if (ids) values.push(ids);
+  const byId = ids ? ` AND id = ANY($${values.length}::bigint[])` : "";
+  const { rows } = await pool.query<ProductCard>(
+    `SELECT ${CARD_COLUMNS} FROM products
+     WHERE ${whereSql} ${byId}${liked}
+     ORDER BY ${orderBy}`,
+    values,
+  );
+  return rows;
+}
+
+export async function getProducts(
+  options: GetProductsOptions = {},
+): Promise<{ items: ProductCard[]; total: number }> {
+  const { whereSql, orderBy, values } = productQuery(options);
+  const page =
+    Number.isInteger(options.page) && options.page! >= 1 ? options.page! : 1;
 
   const listValues = [...values, PAGE_SIZE, (page - 1) * PAGE_SIZE];
 

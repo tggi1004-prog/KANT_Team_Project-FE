@@ -10,9 +10,9 @@ import { saveProductLike } from "../actions";
 
 const won = (amount: number) => amount.toLocaleString("ko-KR") + "원";
 
-type Props = { product: ProductRow; liked: boolean };
+type Props = { product: ProductRow; liked: boolean; likeCount: number };
 
-export default function QuantitySelector({ product, liked }: Props) {
+export default function QuantitySelector({ product, liked, likeCount }: Props) {
   const { carts, changeQuantity } = useCart();
   const [draft, setDraft] = useState("1");
   const [message, setMessage] = useState("");
@@ -118,13 +118,14 @@ export default function QuantitySelector({ product, liked }: Props) {
       <div className="flex items-stretch gap-3">
         <button
           type="button"
-          aria-label="상품 찜"
+          aria-label={`상품 찜 ${likeCount}개`}
           aria-pressed={liked}
           disabled={pending}
           onClick={toggleLike}
-          className="grid size-13 shrink-0 place-items-center rounded-lg border border-secondary text-secondary disabled:opacity-60"
+          className="flex h-13 min-w-13 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-secondary px-3 font-bold tabular-nums text-secondary disabled:opacity-60"
         >
           <Heart fill={liked ? "currentColor" : "none"} aria-hidden="true" />
+          {likeCount}
         </button>
         {limit > 0 ? (
           // 공통 버튼이 한 개를 담은 뒤 나머지 수량만 팀의 수량 변경 함수로 추가한다.

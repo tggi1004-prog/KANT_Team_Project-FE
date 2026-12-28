@@ -116,6 +116,14 @@ export async function cancelMemberOrder(userId: string, orderId: string) {
 }
 
 // 상품 찜만 확인한다. 같은 테이블의 패키지 좋아요는 변경하지 않는다.
+export async function likedProductIds(userId: string, ids: number[]) {
+  const { rows } = await pool.query<{ product_id: number }>(
+    "SELECT product_id FROM public.likes WHERE user_id = $1 AND product_id = ANY($2::bigint[])",
+    [userId, ids],
+  );
+  return new Set(rows.map(row => row.product_id));
+}
+
 export async function hasProductLike(userId: string, productId: number) {
   const result = await pool.query(
     "SELECT 1 FROM public.likes WHERE user_id = $1 AND product_id = $2",
