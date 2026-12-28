@@ -141,36 +141,51 @@ export default async function AdminOrdersPage({
               </TableRow>
             </TableHeader>
             <TableBody className="bg-white">
-              {items.map((order) => (
-                <TableRow key={order.id}>
-                  <TableCell>{numbers.get(order.id)?.number ?? "—"}</TableCell>
-                  <TableCell>{order.orderedAt}</TableCell>
-                  <TableCell>{order.nickname}</TableCell>
-                  <TableCell>
-                    {order.first_item_name}
-                    {order.item_count > 1
-                      ? ` 외 ${order.item_count - 1}개`
-                      : ""}
-                  </TableCell>
-                  <TableCell>{formatPrice(order.total_amount)}</TableCell>
-
-                  <TableCell>
-                    <Badge
-                      variant={order.status === "paid" ? "default" : "outline"}
-                    >
-                      {order.status === "paid" ? "결제 완료" : "취소"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Link
-                      href={`/admin/members/${order.user_id}/orders/${order.id}?from=orders`}
-                      aria-label="주문 상세 보기"
-                    >
-                      <ChevronRight />
-                    </Link>
+              {items.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={7}
+                    className="py-10 text-center text-muted-foreground"
+                  >
+                    조건에 맞는 주문이 없어요
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                items.map((order) => (
+                  <TableRow key={order.id}>
+                    <TableCell>
+                      {numbers.get(order.id)?.number ?? "—"}
+                    </TableCell>
+                    <TableCell>{order.orderedAt}</TableCell>
+                    <TableCell>{order.nickname}</TableCell>
+                    <TableCell>
+                      {order.first_item_name}
+                      {order.item_count > 1
+                        ? ` 외 ${order.item_count - 1}개`
+                        : ""}
+                    </TableCell>
+                    <TableCell>{formatPrice(order.total_amount)}</TableCell>
+
+                    <TableCell>
+                      <Badge
+                        variant={
+                          order.status === "paid" ? "default" : "outline"
+                        }
+                      >
+                        {order.status === "paid" ? "결제 완료" : "취소"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Link
+                        href={`/admin/members/${order.user_id}/orders/${order.id}?from=orders`}
+                        aria-label="주문 상세 보기"
+                      >
+                        <ChevronRight />
+                      </Link>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </div>

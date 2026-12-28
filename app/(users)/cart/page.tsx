@@ -73,12 +73,9 @@ export default function CartPage() {
                   height={1254}
                   className="w-40 h-auto mix-blend-multiply"
                 />
-                <Link
-                  href="/products"
-                  className="mt-2 block text-center rounded-lg py-3 text-sm underline"
-                >
+                <p className="mt-2 block text-center rounded-lg py-3 text-sm">
                   장바구니가 비어있습니다.
-                </Link>
+                </p>
               </div>
             ) : (
               <div className="lg:max-h-96 lg:overflow-y-auto lg:pr-5 font-semibold">

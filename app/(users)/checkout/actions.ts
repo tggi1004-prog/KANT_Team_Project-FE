@@ -25,7 +25,9 @@ export async function placeOrder(
       expectedTotal,
     );
     return { orderId };
-  } catch {
-    return { error: "주문하지 못했어요" };
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : "주문하지 못했어요",
+    };
   }
 }
