@@ -137,3 +137,14 @@ export async function getProducts(
   // count는 lib/db.ts 타입 파서가 숫자로 변환
   return { items: list.rows, total: count.rows[0].count };
 }
+
+export async function listLikedProducts(userId: string) {
+  const { rows } = await pool.query<ProductCard>(
+    `SELECT ${CARD_COLUMNS} FROM products
+       JOIN public.likes ml ON ml.product_id = products.id AND ml.user_id = $1
+      WHERE sale_status = 'on_sale'
+      ORDER BY ml.created_at DESC, products.id DESC`,
+    [userId],
+  );
+  return rows;
+}
