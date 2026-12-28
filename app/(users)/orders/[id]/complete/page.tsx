@@ -58,6 +58,12 @@ export default async function OrderComplete({
             {order.items.length > 1 ? ` 외 ${order.items.length - 1}개` : ""}
           </span>
         </div>
+        {order.discount_amount > 0 && (
+          <div className="flex items-center justify-between py-2">
+            <span>혜택 할인</span>
+            <span>-{won(order.discount_amount)}</span>
+          </div>
+        )}
         <div className="border-t border-border flex items-center justify-between pt-2 text-lg font-bold text-primary">
           <span>총 결제 금액</span>
           <span>{won(order.total_amount)}</span>

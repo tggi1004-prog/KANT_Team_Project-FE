@@ -6,7 +6,13 @@ import Link from "next/link";
 import { Drawer } from "@base-ui/react/drawer";
 import { Check, ChevronUp, Lock, X } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
-import { BENEFITS, getBenefitStatus } from "@/lib/budget";
+import {
+  GaugeCaption,
+  getHeadline,
+  goalText,
+  Ruler,
+} from "@/components/benefit/BenefitGauge";
+import { BENEFITS, getBenefitStatus } from "@/lib/benefit";
 import { formatPrice } from "@/lib/format";
 import type { CartItem } from "@/types/cart";
 import styles from "./BenefitSheet.module.css";
@@ -15,8 +21,6 @@ import styles from "./BenefitSheet.module.css";
 const SEEN_STORAGE_KEY = "benefitLevel";
 const CELEBRATE_MS = 1500;
 const THUMB_COUNT = 3;
-
-const goalText = (goal: number) => `${goal / 10000}만 원`;
 
 /** 메인과 상품 상세 화면 아래에 붙는 혜택 줄자. 누르면 혜택 목록과 담은 상품이 열립니다. */
 export default function BenefitSheet() {
@@ -106,63 +110,6 @@ function useCelebration(level: number) {
   }, [seen, level]);
 
   return seen !== null && level > seen;
-}
-
-type Gauge = ReturnType<typeof getBenefitStatus> & {
-  total: number;
-  celebrating: boolean;
-};
-
-function getHeadline({ total, reached, next, celebrating }: Gauge) {
-  if (celebrating && reached)
-    return `${formatPrice(reached.discount)} 할인 혜택이 열렸어요!`;
-  if (!next) return "모든 혜택을 열었어요!";
-  if (total === 0) return `${goalText(next.goal)} 담으면 첫 혜택이 열려요`;
-
-  const left = formatPrice(next.goal - total);
-  return reached
-    ? `${left} 더 담으면 ${formatPrice(next.discount)} 할인`
-    : `${left} 더 담으면 첫 혜택이 열려요`;
-}
-
-// 진행 상황은 옆에 글자로도 나오므로 화면 읽기 프로그램에서는 건너뜁니다.
-function Ruler({
-  percent,
-  celebrating,
-  className,
-}: Gauge & { className: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`block overflow-hidden rounded-sm ring-1 ring-input ${styles.track} ${className}`}
-    >
-      <span
-        className={`block h-full ${styles.tape}`}
-        style={{ width: `${celebrating ? 100 : percent}%` }}
-      />
-    </span>
-  );
-}
-
-function GaugeCaption({ total, reached, next }: Gauge) {
-  return (
-    <span className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 text-sm">
-      {reached ? (
-        <span className="flex items-center gap-1 font-bold text-primary">
-          <Check size={16} aria-hidden="true" />
-          {formatPrice(reached.discount)} 할인 혜택 달성
-        </span>
-      ) : (
-        <span className="text-muted-foreground">
-          {next && `첫 혜택 ${formatPrice(next.discount)} 할인`}
-        </span>
-      )}
-      <span className="text-muted-foreground">
-        <span className="font-bold text-foreground">{formatPrice(total)}</span>
-        {next && ` / ${goalText(next.goal)}`}
-      </span>
-    </span>
-  );
 }
 
 function BenefitList({ level }: { level: number }) {
