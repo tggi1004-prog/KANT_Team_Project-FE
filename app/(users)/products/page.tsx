@@ -12,6 +12,7 @@ import SortSelect from "./_components/SortSelect";
 import CardActions from "./_components/CardActions";
 import { getCurrentUser } from "@/lib/auth";
 import { likedProductIds } from "@/lib/members";
+import { autoCategory, parsePlanner } from "@/lib/planner";
 
 import { listHref, productFilters } from "./filters";
 
@@ -44,14 +45,12 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
 
   const options = productFilters(params);
   const { q, category, sort, shelf, brand, minPrice, maxPrice } = options;
-  const planner =
-    params.planner === "storage" || params.planner === "room"
-      ? params.planner
-      : undefined;
+  const planner = parsePlanner(params.planner);
+  const auto = autoCategory({ planner, category, auto: params.auto });
   const page = Number(params.page);
   let current =
     Number.isSafeInteger(page) && page >= 1 && page <= 1000000 ? page : 1;
-  const base = { category, sort, planner };
+  const base = { category, sort, planner, auto };
   const sales = { brand, minPrice, maxPrice };
   const filters = { ...base, ...sales, ...shelf };
   const [result, brands] = await Promise.all([
@@ -91,6 +90,7 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
               q,
               ...filters,
               planner: undefined,
+              auto: undefined,
               page: current,
             })}
           />
@@ -99,9 +99,15 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
 
       <Planners
         filters={
-          <FilterBar applied={options} brands={brands} planner={planner} />
+          <FilterBar
+            applied={options}
+            brands={brands}
+            planner={planner}
+            auto={auto}
+          />
         }
         mode={planner}
+        auto={auto}
         shelf={shelf}
         source={listHref(
           { q, category, sort, ...sales },

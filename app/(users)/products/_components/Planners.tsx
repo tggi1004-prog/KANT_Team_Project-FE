@@ -12,6 +12,7 @@ import {
 import { useRouter } from "next/navigation";
 import { ChevronDown, Box, Armchair } from "lucide-react";
 import type { Shelf } from "@/lib/dimensions";
+import { plannerQuery, undoAutoCategory, type Planner } from "@/lib/planner";
 
 const loading = () => (
   <div
@@ -35,17 +36,18 @@ const modes = [
   { id: "storage", label: "수납 공간 채우기", Icon: Box },
   { id: "room", label: "방 꾸미기", Icon: Armchair },
 ] as const;
-type Mode = (typeof modes)[number]["id"];
 
 export default function Planners({
   shelf,
   source,
   mode,
+  auto,
   filters,
 }: {
   shelf?: Shelf;
   source: string;
-  mode?: Mode;
+  mode?: Planner;
+  auto?: string;
   filters: ReactNode;
 }) {
   const router = useRouter();
@@ -84,14 +86,30 @@ export default function Planners({
       cancelAnimationFrame(frame);
     };
   }, [mode]);
-  function change(next?: Mode) {
-    if (next === mode) return;
-    const url = new URL(window.location.href);
-    if (next) url.searchParams.set("planner", next);
-    else url.searchParams.delete("planner");
+  const [replaced, setReplaced] = useState<string>();
+  const toast = !!replaced && replaced === auto;
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setReplaced(undefined), 5000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  function navigate(query: URLSearchParams, replace = false) {
+    const { pathname, hash } = window.location;
+    const href = pathname + (query.size ? "?" + query : "") + hash;
     start(() =>
-      router.push(url.pathname + url.search + url.hash, { scroll: false }),
+      replace
+        ? router.replace(href, { scroll: false })
+        : router.push(href, { scroll: false }),
     );
+  }
+  function change(next?: Planner) {
+    if (next === mode) return;
+    const query = plannerQuery(window.location.search, next);
+    setReplaced(
+      next === "storage" ? query.get("auto") || undefined : undefined,
+    );
+    navigate(query);
   }
 
   return (
@@ -147,6 +165,26 @@ export default function Planners({
           <PlannerTools mode={mode} source={source} shelf={shelf} />
         </div>
       </section>
+      <div
+        role="status"
+        className="pointer-events-none fixed inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-[100] flex justify-center px-5"
+      >
+        {toast && (
+          <span className="pointer-events-auto flex items-center gap-1 rounded-2xl bg-foreground/95 py-1 pr-1 pl-5 text-sm font-medium text-card shadow-lg">
+            수납 상품으로 바꿨어요 ·
+            <button
+              type="button"
+              onClick={() => {
+                setReplaced(undefined);
+                navigate(undoAutoCategory(window.location.search), true);
+              }}
+              className="min-h-11 cursor-pointer rounded-xl px-3 font-semibold underline-offset-4 hover:underline"
+            >
+              되돌리기
+            </button>
+          </span>
+        )}
+      </div>
     </>
   );
 }
@@ -156,11 +194,11 @@ function PlannerTools({
   source,
   shelf,
 }: {
-  mode?: Mode;
+  mode?: Planner;
   source: string;
   shelf?: Shelf;
 }) {
-  const [opened, setOpened] = useState<Mode[]>([]);
+  const [opened, setOpened] = useState<Planner[]>([]);
   if (mode && !opened.includes(mode)) setOpened([...opened, mode]);
   return (
     <>
