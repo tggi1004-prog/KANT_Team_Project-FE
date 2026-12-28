@@ -49,8 +49,10 @@ export async function withdrawMember(userId: string) {
 type Summary = Pick<OrderRow, "id" | "status" | "total_amount" | "paid_at">;
 
 // 기존 OrderItemRow 타입에서 주문 상품에 필요한 속성만 추출
-// 상품명, 주문 당시 단가, 주문 수량
-type Item = Pick<OrderItemRow, "product_name" | "unit_price" | "quantity">;
+// 이름과 단가는 주문 당시 값을 쓰고, 현재 공개된 상품만 이미지와 상세 링크를 제공한다.
+type Item = Pick<OrderItemRow, "product_id" | "product_name" | "unit_price" | "quantity"> & {
+  image_url: string | null;
+};
 
 // 로그인한 회원의 전체 주문 내역 조회
 export async function getMemberOrders(userId: string) {
@@ -80,7 +82,7 @@ export async function getMemberOrders(userId: string) {
 
 // 로그인한 회원의 특정 주문 상세 조회
 export async function getMemberOrder(userId: string, orderId: string) {
-  // 주문 요약 정보에 배송받는 사람, 연락처, 주소, 상품 목록 추가
+  // 할인 컬럼이 없는 이전 DB에서도 조회할 수 있도록 JSON 키로 읽고 누락 시 0으로 처리한다.
   // 주문 당시 저장된 상품명과 단가를 사용하여
   // 이후 상품 가격이 변경되어도 기존 주문 내역을 유지
   const result = await pool.query<
@@ -91,12 +93,15 @@ export async function getMemberOrder(userId: string, orderId: string) {
       > & { items: Item[] }
   >(
     `SELECT o.id, o.status, o.total_amount, o.paid_at,
-            o.discount_amount, o.recipient_name, o.phone, o.address,
+            COALESCE((to_jsonb(o)->>'discount_amount')::int, 0) AS discount_amount,
+            o.recipient_name, o.phone, o.address,
             COALESCE(json_agg(json_build_object(
+              'product_id', p.id, 'image_url', p.image_url,
               'product_name', i.product_name, 'unit_price', i.unit_price,
               'quantity', i.quantity
             ) ORDER BY i.id) FILTER (WHERE i.id IS NOT NULL), '[]') AS items
        FROM public.orders o LEFT JOIN public.order_items i ON i.order_id = o.id
+       LEFT JOIN public.products p ON p.id = i.product_id AND p.sale_status = 'on_sale'
       WHERE o.user_id = $1 AND o.id = $2 GROUP BY o.id`,
     [userId, orderId],
   );

@@ -5,6 +5,7 @@ import { getOrderNumbers } from "@/lib/order-number";
 import { notFound } from "next/navigation";
 import { requireMyPageAccount } from "@/app/(users)/mypage/requireMember";
 import { getMemberOrder } from "@/lib/members";
+import OrderProductImage from "../../_components/OrderProductImage";
 import { ConfirmForm } from "../../_components/MemberForms";
 import { dateLabel, isOrderId, won } from "../../shared";
 
@@ -49,8 +50,13 @@ async function OrderContent({
       <ul className="mt-6 divide-y divide-stone-200 border-y border-stone-200">
         {/* 주문 시점에 저장한 단가와 수량으로 각 상품의 결제 금액을 계산한다. */}
         {order.items.map((item, index) => (
-          <li key={index} className="flex justify-between gap-4 py-4">
-            <div>
+          <li key={index} className="flex items-center gap-3 py-4">
+            <OrderProductImage
+              productId={item.product_id}
+              imageUrl={item.image_url}
+              name={item.product_name}
+            />
+            <div className="min-w-0 flex-1 wrap-anywhere">
               {item.product_name}
               <p className="text-sm text-stone-600">
                 {won(item.unit_price)} × {item.quantity}개
