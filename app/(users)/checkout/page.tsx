@@ -21,6 +21,8 @@ export default function CheckoutPage() {
   const [requestId] = useState(crypto.randomUUID());
   const router = useRouter();
 
+  const [isPaying, setPaying] = useState(false);
+
   const canSubmit =
     orderItems.length > 0 &&
     recipientName.trim() !== "" &&
@@ -56,6 +58,7 @@ export default function CheckoutPage() {
         product_id: item.id,
         quantity: item.quantity,
       }));
+      setPaying(true);
       const result = await placeOrder(
         recipientName,
         phone,
@@ -65,6 +68,7 @@ export default function CheckoutPage() {
         selectedTotal,
       );
       if ("error" in result) {
+        setPaying(false);
         window.alert(result.error);
         return;
       }
@@ -85,7 +89,7 @@ export default function CheckoutPage() {
         <p className="mt-1 text-sm font-bold text-primary">
           주문 내용을 확인하고 결제를 진행해 주세요
         </p>
-        {orderItems.length === 0 ? (
+        {orderItems.length === 0 && !isPaying ? (
           <div className="flex flex-col items-center mt-6 bg-card border border-border rounded-xl shadow-sm">
             <Image
               src="/images/ui/no-results.webp"
@@ -279,11 +283,12 @@ export default function CheckoutPage() {
               <button
                 type="button"
                 onClick={handlePayment}
-                disabled={!canSubmit}
+                disabled={!canSubmit || isPaying}
                 className="mt-4 block w-full text-center bg-primary disabled:bg-gray-300  text-white rounded-lg py-3"
               >
-                {/* TODO: 결제 연동 */}
-                {selectedTotal.toLocaleString()}원 결제하기
+                {isPaying
+                  ? "결제 중..."
+                  : `${selectedTotal.toLocaleString()}원 결제하기`}
               </button>
             </div>
           </div>

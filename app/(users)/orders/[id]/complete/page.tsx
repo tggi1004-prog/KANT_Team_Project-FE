@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getMemberOrder } from "@/lib/members";
 import { dateLabel, isOrderId, won } from "@/app/(users)/mypage/shared";
 import Image from "next/image";
+import { getOrderNumbers } from "@/lib/order-number";
 
 export default async function OrderComplete({
   params,
@@ -19,6 +20,7 @@ export default async function OrderComplete({
   // 다른 회원의 주문도 존재하지 않는 주문과 동일하게 처리한다.
   const order = await getMemberOrder(member.id, id);
   if (!order) notFound();
+  const numbers = await getOrderNumbers([order]);
 
   return (
     <div className="max-w-xl mx-auto p-8 space-y-4">
@@ -38,14 +40,27 @@ export default async function OrderComplete({
         />
       </div>
       <div className=" bg-card border border-border rounded-xl p-2 px-4 shadow-sm">
-        <h2>주문 정보</h2>
-        <div className="flex-1 items-center justify-between">
+        <h2 className="bg-muted/40 border-b border-border -mx-4 -mt-2 px-4 py-3 mb-2 text-xl font-bold rounded-t-xl">
+          주문 정보
+        </h2>
+        <div className="flex items-center justify-between py-2">
           <span>주문 번호</span>
-          <span>{order.id.slice(0, 8)}</span>
-          <div className="flex-1 items-center justify-between">
-            <span>주문 상품</span>
-            <span>{order.items[0].product_name}외</span>
-          </div>
+          <span>{numbers.get(order.id)?.number ?? "—"}</span>
+        </div>
+        <div className="flex items-center justify-between py-2">
+          <span>결제일</span>
+          <span>{dateLabel(order.paid_at)}</span>
+        </div>
+        <div className="flex items-center justify-between py-2">
+          <span>주문 상품</span>
+          <span>
+            {order.items[0].product_name}
+            {order.items.length > 1 ? ` 외 ${order.items.length - 1}개` : ""}
+          </span>
+        </div>
+        <div className="border-t border-border flex items-center justify-between pt-2 text-lg font-bold text-primary">
+          <span>총 결제 금액</span>
+          <span>{won(order.total_amount)}</span>
         </div>
       </div>
       <div className="flex gap-3 ">
