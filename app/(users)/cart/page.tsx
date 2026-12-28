@@ -1,8 +1,8 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { BudgetGauge } from "@/components/cart/BudgetGauge";
 import { useCart } from "@/components/cart/CartProvider";
-import { useState } from "react";
 
 export default function CartPage() {
   const {
@@ -28,12 +28,6 @@ export default function CartPage() {
 
   const totalCount = carts.length;
   const selectedCount = carts.filter((item) => item.selected).length;
-
-  const [budget, setBudget] = useState(200000);
-
-  const rate = budget === 0 ? 0 : (selectedTotal / budget) * 100;
-
-  const shown = rate > 100 ? 100 : rate;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -137,33 +131,7 @@ export default function CartPage() {
               <span>{selectedTotal.toLocaleString()}원</span>
             </div>
 
-            <div className="mt-3 border border-border rounded-lg p-3 -mx-3 bg-muted/20">
-              <div className="flex items-center gap-0.5 font-bold text-sm">
-                <span>예산 설정</span>
-                <input
-                  className="w-20 text-right bg-transparent"
-                  type="number"
-                  value={budget === 0 ? "" : budget}
-                  onChange={(m) => setBudget(Number(m.target.value))}
-                />
-                <span>원</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="flex-1 h-3 bg-muted rounded-full overflow-hidden">
-                  {/* selectedTotal가 budget보다 크면 빨강 아니면 갈색 */}
-                  <div
-                    className={`h-full ${selectedTotal > budget ? "bg-red-600" : "bg-amber-800"}`}
-                    style={{ width: `${shown}%` }}
-                  ></div>
-                </div>
-                <span className="rounded-full px-1 text-xs bg-amber-600/20 text-amber-800">
-                  {Math.round(shown)}%
-                </span>
-              </div>
-              <p className="text-sm text-stone-700">
-                {selectedTotal.toLocaleString()}원 / {budget.toLocaleString()}원
-              </p>
-            </div>
+            <BudgetGauge total={selectedTotal} />
 
             {hasSelected ? (
               <Link

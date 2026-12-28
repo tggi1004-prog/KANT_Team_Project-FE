@@ -32,4 +32,5 @@ export type GetProductsOptions = {
   sort?: ProductSort;
   page?: number;
   q?: string; // 검색어 (이름 + 태그)
+  inStockOnly?: boolean; // true면 품절 상품 제외 (홈 추천용)
 };
