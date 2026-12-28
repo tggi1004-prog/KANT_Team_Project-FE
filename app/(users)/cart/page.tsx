@@ -1,8 +1,9 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { BudgetGauge } from "@/components/cart/BudgetGauge";
+import BenefitGauge from "@/components/benefit/BenefitGauge";
 import { useCart } from "@/components/cart/CartProvider";
+import { getBenefitStatus } from "@/lib/benefit";
 
 export default function CartPage() {
   const {
@@ -25,6 +26,8 @@ export default function CartPage() {
   const isAllSelected =
     carts.length > 0 && carts.every((item) => item.selected);
   const hasSelected = carts.some((item) => item.selected);
+
+  const { discount, payable } = getBenefitStatus(selectedTotal);
 
   const totalCount = carts.length;
   const selectedCount = carts.filter((item) => item.selected).length;
@@ -127,27 +130,32 @@ export default function CartPage() {
             <h2 className="bg-muted/40 border-b border-border -mx-5 -mt-5 sm:-mx-7 sm:-mt-7 px-5 sm:px-7 py-3 mb-3 text-xl font-bold rounded-t-xl">
               주문 요약
             </h2>
-            <div className="border-t border-border flex items-center justify-between pt-3">
+            <BenefitGauge total={selectedTotal} />
+            <div className="mt-3 flex items-center justify-between">
               <span>선택된 상품</span>
               <span>{selectedCount}종</span>
             </div>
-            <div className="mb-3 flex items-center justify-between pt-2">
+            <div className="flex items-center justify-between pt-2">
               <span>상품 금액</span>
               <span>{selectedTotal.toLocaleString()}원</span>
             </div>
-            <div className="border-t border-border flex items-center justify-between pt-2 text-lg font-bold text-primary">
+            {discount > 0 && (
+              <div className="flex items-center justify-between pt-2 font-semibold text-primary">
+                <span>혜택 할인</span>
+                <span>-{discount.toLocaleString()}원</span>
+              </div>
+            )}
+            <div className="mt-3 border-t border-border flex items-center justify-between pt-2 text-lg font-bold text-primary">
               <span>총 주문 금액</span>
-              <span>{selectedTotal.toLocaleString()}원</span>
+              <span>{payable.toLocaleString()}원</span>
             </div>
-
-            <BudgetGauge total={selectedTotal} />
 
             {hasSelected ? (
               <Link
                 href="/checkout"
                 className="mt-4 block text-center bg-primary text-white rounded-lg py-3"
               >
-                주문하기
+                {payable.toLocaleString()}원 주문하기
               </Link>
             ) : (
               <button

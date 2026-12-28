@@ -73,6 +73,12 @@ async function OrderSheet({ params }: Pick<Props, "params">) {
           ))}
           {!order.items.length && <li className="py-5">주문 상품 정보가 없습니다.</li>}
         </ul>
+        {order.discount_amount > 0 && (
+          <p className="flex justify-between border-t border-border px-5 py-4">
+            혜택 할인
+            <span>-{formatPrice(order.discount_amount)}</span>
+          </p>
+        )}
         <p className="flex justify-between border-t border-border p-5 font-bold">
           {paid ? "총 결제 금액" : "취소 금액"}
           <span>{formatPrice(order.total_amount)}</span>

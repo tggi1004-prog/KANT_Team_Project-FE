@@ -85,7 +85,7 @@ function StatsTable({ stats }: { stats: BrandStat[] }) {
           <TableHead>브랜드</TableHead>
           <TableHead className="text-right">판매 수량</TableHead>
           <TableHead className="text-right">지난 기간보다</TableHead>
-          <TableHead className="text-right">매출</TableHead>
+          <TableHead className="text-right">매출(할인 전)</TableHead>
           <TableHead className="text-right">평균 평점</TableHead>
           <TableHead className="text-right">품절 상품</TableHead>
         </TableRow>

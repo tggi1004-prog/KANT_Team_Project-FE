@@ -85,10 +85,13 @@ export async function getMemberOrder(userId: string, orderId: string) {
   // 이후 상품 가격이 변경되어도 기존 주문 내역을 유지
   const result = await pool.query<
     Summary &
-      Pick<OrderRow, "recipient_name" | "phone" | "address"> & { items: Item[] }
+      Pick<
+        OrderRow,
+        "discount_amount" | "recipient_name" | "phone" | "address"
+      > & { items: Item[] }
   >(
     `SELECT o.id, o.status, o.total_amount, o.paid_at,
-            o.recipient_name, o.phone, o.address,
+            o.discount_amount, o.recipient_name, o.phone, o.address,
             COALESCE(json_agg(json_build_object(
               'product_name', i.product_name, 'unit_price', i.unit_price,
               'quantity', i.quantity
