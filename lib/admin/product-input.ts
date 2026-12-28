@@ -9,6 +9,7 @@ export const CATEGORY_LABELS: Record<ProductCategory, string> = {
   lighting: "조명",
   furniture: "가구",
   living: "생활",
+  fabric: "패브릭",
 };
 export const CATEGORIES = Object.keys(CATEGORY_LABELS) as ProductCategory[];
 

@@ -49,7 +49,7 @@ create table if not exists public.products (
   brand             text,
   name              text not null,
   description       text not null default '',
-  category          text not null check (category in ('storage', 'kitchen', 'bath-cleaning', 'lighting', 'furniture', 'living')),
+  category          text not null check (category in ('storage', 'kitchen', 'bath-cleaning', 'lighting', 'furniture', 'living', 'fabric')),
   source_category   text,
   price             int  not null check (price >= 0),
   stock             int  not null default 0 check (stock >= 0),
