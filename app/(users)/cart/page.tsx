@@ -1,7 +1,6 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { BudgetGauge } from "@/components/cart/BudgetGauge";
 import { useCart } from "@/components/cart/CartProvider";
 
 export default function CartPage() {
@@ -32,7 +31,9 @@ export default function CartPage() {
   return (
     <div className="flex flex-1 flex-col">
       <div className="w-full max-w-6xl mx-auto px-4 py-6 sm:p-8 ">
-        <h1 className="text-3xl sm:text-4xl font-bold  text-primary">장바구니</h1>
+        <h1 className="text-3xl sm:text-4xl font-bold  text-primary">
+          장바구니
+        </h1>
         <p className="mt-1 text-sm font-bold text-primary">
           나의 작은 공간을 채워보세요
         </p>
@@ -60,7 +61,16 @@ export default function CartPage() {
             </div>
             {/* 장바구니가 비어있으면 안내 문구, 있으면 목록 렌더링 */}
             {carts.length === 0 ? (
-              <p>장바구니가 비어있습니다</p>
+              <div className="flex flex-col items-center py-10">
+                <Image
+                  src="/images/ui/empty-cart.webp"
+                  alt="빈 바구니"
+                  width={1254}
+                  height={1254}
+                  className="w-40 h-auto mix-blend-multiply"
+                />
+                <p>장바구니가 비어있습니다.</p>
+              </div>
             ) : (
               <div className="lg:max-h-96 lg:overflow-y-auto lg:pr-5 font-semibold">
                 {/* 상품 하나씩 반복 렌더링 */}
@@ -90,13 +100,24 @@ export default function CartPage() {
                         </div>
                       )}
                     </div>
-                    <Link href={`/products/${item.id}`} className="min-w-0 basis-[calc(100%-6.5rem)] sm:basis-0 flex-1 hover:underline">{item.name}</Link>
+                    <Link
+                      href={`/products/${item.id}`}
+                      className="min-w-0 basis-[calc(100%-6.5rem)] sm:basis-0 flex-1 hover:underline"
+                    >
+                      {item.name}
+                    </Link>
                     <div className="ml-auto sm:ml-0 flex items-center gap-2 border border-border rounded-2xl px-2 sm:px-4 py-1">
-                      <button className="size-7 sm:size-auto" onClick={() => changeQuantity(item.id, -1)}>
+                      <button
+                        className="size-7 sm:size-auto"
+                        onClick={() => changeQuantity(item.id, -1)}
+                      >
                         -
                       </button>
                       <span className="w-5 text-center">{item.quantity}</span>
-                      <button className="size-7 sm:size-auto" onClick={() => changeQuantity(item.id, 1)}>
+                      <button
+                        className="size-7 sm:size-auto"
+                        onClick={() => changeQuantity(item.id, 1)}
+                      >
                         +
                       </button>
                     </div>
@@ -115,9 +136,11 @@ export default function CartPage() {
             )}
           </div>
 
-          <div className="w-full lg:w-80 lg:shrink-0 bg-card border border-border rounded-xl p-5 sm:p-7 shadow-sm ">
-            <h2 className="bg-muted/40 border-b border-border -mx-5 -mt-5 sm:-mx-7 sm:-mt-7 px-5 sm:px-7 py-3 mb-3 text-xl font-bold rounded-t-xl">주문 요약</h2>
-            <div className="border-t border-border flex items-center justify-between pt-3">
+          <div className="w-full lg:w-80 lg:shrink-0 bg-card border rounded-xl p-5 sm:p-7 shadow-sm ">
+            <h2 className="bg-muted/40 border-b -mx-5 -mt-5 sm:-mx-7 sm:-mt-7 px-5 sm:px-7 py-3 mb-3 text-xl font-bold rounded-t-xl">
+              주문 요약
+            </h2>
+            <div className="flex items-center justify-between pt-3">
               <span>선택된 상품</span>
               <span>{selectedCount}종</span>
             </div>
@@ -129,8 +152,6 @@ export default function CartPage() {
               <span>총 주문 금액</span>
               <span>{selectedTotal.toLocaleString()}원</span>
             </div>
-
-            <BudgetGauge total={selectedTotal} />
 
             {hasSelected ? (
               <Link

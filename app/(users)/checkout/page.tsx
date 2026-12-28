@@ -89,7 +89,17 @@ export default function CheckoutPage() {
         <p className="mt-1 text-sm font-bold text-primary">
           주문 내용을 확인하고 결제를 진행해 주세요
         </p>
-        {orderItems.length === 0 && !isPaying ? (
+        {isPaying ? (
+          <div className="flex flex-col items-center mt-6">
+            <Image
+              src="/images/ui/payment-processing.webp"
+              alt="결제 중입니다."
+              width={1254}
+              height={1254}
+              className="w-80 h-auto mix-blend-multiply"
+            />
+          </div>
+        ) : orderItems.length === 0 ? (
           <div className="flex flex-col items-center mt-6 bg-card border border-border rounded-xl shadow-sm">
             <Image
               src="/images/ui/no-results.webp"
