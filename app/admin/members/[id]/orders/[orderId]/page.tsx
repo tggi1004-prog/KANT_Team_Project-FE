@@ -10,19 +10,24 @@ import { getOrderNumbers } from "@/lib/order-number";
 
 type Props = PageProps<"/admin/members/[id]/orders/[orderId]">;
 
-export default function MemberOrderPage({ params }: Props) {
+export default function MemberOrderPage({ params, searchParams }: Props) {
   return (
     <main className="mx-auto w-full max-w-4xl space-y-5 p-4 md:p-7">
       <h1 className="font-title text-2xl">주문 상세</h1>
       <Suspense fallback={<p role="status">주문서를 불러오는 중…</p>}>
-        <OrderSheet params={params} />
+        <OrderSheet params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function OrderSheet({ params }: Pick<Props, "params">) {
+async function OrderSheet({
+  params,
+  searchParams,
+}: Pick<Props, "params" | "searchParams">) {
   await io();
+  const query = await searchParams;
+  const fromOrders = query.from === "orders";
   // 주소를 직접 입력한 경우에도 배송정보 조회 전 관리자 권한을 확인한다.
   await requireAdmin();
   const { id, orderId } = await params;
@@ -38,17 +43,25 @@ async function OrderSheet({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      <Link href={`/admin/members/${id}`} className="inline-block text-sm text-primary underline">
-        ← 회원 상세로 돌아가기
+      <Link
+        href={fromOrders ? "/admin/orders" : `/admin/members/${id}`}
+        className="inline-block text-sm text-primary underline"
+      >
+        ← {fromOrders ? "주문관리로 돌아가기" : "회원 상세로 돌아가기"}
       </Link>
       <section className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-3 bg-muted p-5">
           <div>
-            <h2 className="font-bold tabular-nums">주문번호 {numbers.get(order.id)?.number ?? "—"}</h2>
+            <h2 className="font-bold tabular-nums">
+              주문번호 {numbers.get(order.id)?.number ?? "—"}
+            </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {formatMemberDate(order.paid_at)}
               {total !== undefined && (
-                <span className="mt-1 block">해당 월 전체 주문 {total.toLocaleString("ko-KR")}건 (취소 포함)</span>
+                <span className="mt-1 block">
+                  해당 월 전체 주문 {total.toLocaleString("ko-KR")}건 (취소
+                  포함)
+                </span>
               )}
             </p>
           </div>
@@ -59,7 +72,10 @@ async function OrderSheet({ params }: Pick<Props, "params">) {
         {/* 상품명이 바뀌어도 주문 당시 저장된 이름과 단가를 보여 준다. */}
         <ul className="divide-y divide-border px-5">
           {order.items.map((item, index) => (
-            <li key={index} className="flex flex-wrap items-center justify-between gap-3 py-4">
+            <li
+              key={index}
+              className="flex flex-wrap items-center justify-between gap-3 py-4"
+            >
               <div className="min-w-0 wrap-anywhere">
                 <p className="font-medium">{item.product_name}</p>
                 <p className="text-sm text-muted-foreground">
@@ -71,7 +87,9 @@ async function OrderSheet({ params }: Pick<Props, "params">) {
               </span>
             </li>
           ))}
-          {!order.items.length && <li className="py-5">주문 상품 정보가 없습니다.</li>}
+          {!order.items.length && (
+            <li className="py-5">주문 상품 정보가 없습니다.</li>
+          )}
         </ul>
         {order.discount_amount > 0 && (
           <p className="flex justify-between border-t border-border px-5 py-4">
