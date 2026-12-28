@@ -114,9 +114,9 @@ export default function Planners({
 
   return (
     <>
-      <div className="lg:flex lg:gap-3">
+      <div className="flex flex-col gap-2 md:gap-3 lg:flex-row">
         <div className="min-w-0 flex-1">{filters}</div>
-        <div className="mb-3 grid shrink-0 grid-cols-2 gap-2 lg:flex lg:py-1">
+        <div className="grid shrink-0 grid-cols-2 gap-2 lg:flex">
           {modes.map(({ id, label, Icon }) => (
             <button
               key={id}
@@ -144,7 +144,7 @@ export default function Planners({
         hidden={!mode}
         aria-label="내 공간에 놓아보기"
         aria-busy={pending}
-        className="mb-3 scroll-mt-20 rounded-3xl bg-card px-3 pb-5 outline-none sm:px-6 lg:mb-4"
+        className="scroll-mt-20 rounded-3xl bg-card px-3 pb-5 outline-none sm:px-6"
       >
         <div className="flex min-h-14 items-center justify-between">
           <h2 className="font-semibold text-primary">

@@ -25,7 +25,7 @@ export default function ProductsPage({
 }) {
   // cacheComponents가 켜져 있어 DB를 읽는 부분은 Suspense 안에 둡니다. (기다리는 동안 fallback 표시)
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:py-8">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-2 md:gap-3 px-4 py-5 sm:py-8">
       <Suspense
         fallback={
           <p role="status" className="py-12 text-center text-muted-foreground">
@@ -80,7 +80,7 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
   };
   return (
     <>
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="shrink-0 font-title text-2xl text-primary">꿀템 목록</h1>
         <div className="w-full sm:max-w-lg">
           <SearchBox
@@ -114,7 +114,7 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
           "/products/storage-options",
         )}
       />
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-1 lg:mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-1">
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {planner ? "전체 검색 결과" : "총"}{" "}
           <strong className="text-foreground">{total}</strong>개

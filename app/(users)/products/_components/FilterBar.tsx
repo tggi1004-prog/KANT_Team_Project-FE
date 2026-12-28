@@ -192,7 +192,7 @@ export default function FilterBar({ applied, brands, planner, auto }: Props) {
       role="group"
       aria-label="상품 필터"
       aria-busy={pending}
-      className="mb-3 flex min-w-0 items-center gap-2 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:thin]"
+      className="-my-1 flex min-w-0 items-center gap-2 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:thin] max-lg:-mx-4 max-lg:scroll-px-4 max-lg:px-4"
     >
       {control(
         "category",
