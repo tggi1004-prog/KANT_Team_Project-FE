@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -6,11 +7,24 @@ import { dateLabel, isOrderId, won } from "@/app/(users)/mypage/shared";
 import Image from "next/image";
 import { getOrderNumbers } from "@/lib/order-number";
 
-export default async function OrderComplete({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+type Props = { params: Promise<{ id: string }> };
+
+export default function OrderComplete({ params }: Props) {
+  return (
+    <Suspense
+      fallback={
+        <p role="status" className="p-8 text-center">
+          주문 정보를 불러오는 중…
+        </p>
+      }
+    >
+      <OrderCompleteContent params={params} />
+    </Suspense>
+  );
+}
+
+// 로그인 확인과 주문 조회가 끝날 때까지 위의 로딩 문구를 표시한다.
+async function OrderCompleteContent({ params }: Props) {
   const member = await getCurrentUser();
   if (!member) redirect("/login");
   // URL에서 주문 번호를 꺼내고 UUID 형식이 잘못되면 DB 조회 전에 중단한다.
