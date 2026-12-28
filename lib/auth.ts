@@ -1,6 +1,7 @@
 // 인증 관련 코드가 클라이언트에서 사용되지 않도록 서버 전용으로 지정
 import "server-only";
 
+import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
@@ -26,6 +27,10 @@ export async function getCurrentUser(): Promise<Member | null> {
 // 마이페이지에서 회원 프로필과 인증 이메일을 함께 조회하기 위한 함수
 // cache()는 같은 서버 렌더링 요청 안에서만 결과를 공유하고, 다음 요청에서는 다시 조회함
 export const getCurrentAccount = cache(async () => {
+  // Supabase가 세션 만료를 확인할 때 Date.now()를 쓰므로 사전 렌더링에서는 여기서 멈추고 실제 요청 때 실행한다.
+  // 이 함수를 쓰는 화면은 Suspense로 감싸야 한다.
+  await io();
+
   // 현재 요청의 쿠키를 사용하는 Supabase 서버 클라이언트 생성
   const supabase = await createSupabaseClient();
 
