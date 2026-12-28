@@ -77,6 +77,7 @@ export default function CartPage() {
                   >
                     <input
                       type="checkbox"
+                      aria-label={item.name+" 선택"}
                       checked={item.selected}
                       onChange={() => toggleSelected(item.id)}
                       className="accent-emerald-900"
@@ -98,11 +99,11 @@ export default function CartPage() {
                     </div>
                     <Link href={`/products/${item.id}`} className="min-w-0 basis-[calc(100%-6.5rem)] sm:basis-0 flex-1 hover:underline">{item.name}</Link>
                     <div className="ml-auto sm:ml-0 flex items-center gap-2 border border-border rounded-2xl px-2 sm:px-4 py-1">
-                      <button className="size-7 sm:size-auto" onClick={() => changeQuantity(item.id, -1)}>
+                      <button aria-label={item.name+" 수량 줄이기"} className="size-11" onClick={() => changeQuantity(item.id, -1)}>
                         -
                       </button>
                       <span className="w-5 text-center">{item.quantity}</span>
-                      <button className="size-7 sm:size-auto" onClick={() => changeQuantity(item.id, 1)}>
+                      <button aria-label={item.name+" 수량 늘리기"} className="size-11" onClick={() => changeQuantity(item.id, 1)}>
                         +
                       </button>
                     </div>
@@ -110,7 +111,7 @@ export default function CartPage() {
                       {(item.price * item.quantity).toLocaleString()}원
                     </span>
                     <button
-                      className="p-1 sm:p-0 text-stone-600"
+                      aria-label={item.name+" 삭제"} className="size-11 text-stone-600"
                       onClick={() => removeFromCart(item.id)}
                     >
                       X

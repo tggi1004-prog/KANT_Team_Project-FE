@@ -1,50 +1,104 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { ReactNode } from "react";
+import { mergeCart, type CartAddition } from "@/lib/cart-merge";
 import type { CartItem } from "@/types/cart";
 import type { ProductCard } from "@/types/product";
 
 const CART_STORAGE_KEY = "cart";
+const subscribeToHydration = () => () => {};
+
+function readCart(): CartItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const items: unknown = JSON.parse(
+      localStorage.getItem(CART_STORAGE_KEY) ?? "[]",
+    );
+    return Array.isArray(items)
+      ? items.filter(
+          (i) =>
+            i &&
+            Number.isSafeInteger(i.id) &&
+            Number.isSafeInteger(i.quantity) &&
+            i.quantity > 0,
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
 
 // 장바구니 상태 및 기능을 관리하는 훅 (CartProvider 내부 전용)
 function useCartState() {
-  const [carts, setCarts] = useState<CartItem[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  // 처음 한 번: 저장된 장바구니 불러오기
+  const [stored, setCarts] = useState(readCart);
+  const isLoaded = useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false,
+  );
+  const lastSaved = useRef(stored);
+  const carts = isLoaded ? stored : [];
   useEffect(() => {
-    const saved = localStorage.getItem(CART_STORAGE_KEY);
-    if (saved) setCarts(JSON.parse(saved));
-    setIsLoaded(true);
+    function sync(event: StorageEvent) {
+      if (event.key !== CART_STORAGE_KEY) return;
+      const items = readCart();
+      lastSaved.current = items;
+      setCarts(items);
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
   }, []);
 
-  // 장바구니가 바뀔 때마다 저장
   useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(carts));
-    }
-  }, [carts, isLoaded]);
-
-  // 상품을 장바구니에 추가하는 함수
-  function addToCart(product: ProductCard) {
-    setCarts((prev) => {
-      const existingItem = prev.find((cartitem) => product.id === cartitem.id);
-      if (existingItem) {
-        if (
-          existingItem.quantity >= product.stock ||
-          existingItem.quantity >= 99
-        )
-          return prev;
-        return prev.map((cartitem) =>
-          product.id === cartitem.id
-            ? { ...cartitem, quantity: cartitem.quantity + 1 }
-            : cartitem,
-        );
+    if (stored !== lastSaved.current) {
+      try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(stored));
+      } catch {
+        toast("장바구니 변경 사항을 저장하지 못했어요.");
       }
-      // 처음 담는 상품이면 새 항목으로 추가
-      return [...prev, { ...product, quantity: 1, selected: true }];
-    });
+      lastSaved.current = stored;
+    }
+  }, [stored]);
+
+  const [notice, setNotice] = useState<{ text: string }>();
+  function toast(text: string) {
+    setNotice({ text });
+  }
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(undefined), 2000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  function addToCart(product: ProductCard) {
+    setCarts(
+      (prev) => mergeCart(prev, [{ product, quantity: 1 }]).items ?? prev,
+    );
+  }
+
+  function addProducts(
+    additions: CartAddition[],
+    mode: "add" | "ensure" = "add",
+  ) {
+    const { items, error } = mergeCart(lastSaved.current, additions, mode);
+    if (!items) return error;
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      return "장바구니를 저장할 수 없어요. 브라우저 저장 공간을 확인해 주세요.";
+    }
+    lastSaved.current = items;
+    setCarts(items);
+    toast("장바구니에 담았어요");
+    return "";
   }
 
   // id가 일치하는 항목만 제외하고 장바구니 갱신
@@ -97,7 +151,11 @@ function useCartState() {
   // 상태값과 조작 함수들을 밖으로 내보냄
   return {
     carts,
+    isLoaded,
     addToCart,
+    addProducts,
+    toast,
+    notice,
     removeFromCart,
     changeQuantity,
     toggleSelected,
@@ -112,7 +170,22 @@ const CartContext = createContext<ReturnType<typeof useCartState> | null>(null);
 // 앱 전체에서 장바구니 상태를 공유하기 위한 Provider
 export function CartProvider({ children }: { children: ReactNode }) {
   const value = useCartState();
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  return (
+    <CartContext.Provider value={value}>
+      {children}
+      <div
+        role="status"
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-[100] flex justify-center px-5"
+      >
+        {value.notice && (
+          <span className="rounded-2xl bg-foreground/95 px-5 py-3 text-center text-sm font-medium text-card shadow-lg">
+            {value.notice.text}
+          </span>
+        )}
+      </div>
+    </CartContext.Provider>
+  );
 }
 
 export function useCart() {

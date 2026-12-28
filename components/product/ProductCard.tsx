@@ -20,14 +20,17 @@ function formatSize({ width_cm, depth_cm, height_cm }: ProductCardData) {
   return parts.length > 0 ? `${parts.join(" · ")} cm` : "치수 정보 없음";
 }
 
-export default function ProductCard({ product }: { product: ProductCardData }) {
+export default function ProductCard({
+  product,
+  children,
+}: {
+  product: ProductCardData;
+  children?: React.ReactNode;
+}) {
   const soldOut = product.stock === 0;
 
   return (
-    <Link
-      href={`/products/${product.id}`}
-      className="group block overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-md"
-    >
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-shadow hover:shadow-md">
       <div className="relative aspect-square bg-muted">
         {product.image_url ? (
           <Image
@@ -54,7 +57,14 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
         <p className="text-xs text-muted-foreground">
           {product.brand ?? product.store}
         </p>
-        <h3 className="line-clamp-2 text-sm font-medium">{product.name}</h3>
+        <h3 className="line-clamp-2 text-sm font-medium">
+          <Link
+            href={`/products/${product.id}`}
+            className="after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary"
+          >
+            {product.name}
+          </Link>
+        </h3>
         <p className="font-bold">{formatPrice(product.price)}</p>
         <p className="text-xs text-muted-foreground">{formatSize(product)}</p>
         {(product.rating !== null || product.like_count !== undefined) && (
@@ -64,7 +74,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
                 ★ {product.rating.toFixed(1)} ({product.review_count ?? 0})
               </span>
             )}
-            {product.like_count !== undefined && (
+            {!children && product.like_count !== undefined && (
               <span className="inline-flex items-center gap-0.5">
                 <Heart className="size-3" aria-hidden="true" />
                 <span className="sr-only">찜</span>
@@ -74,6 +84,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
           </p>
         )}
       </div>
-    </Link>
+      {children}
+    </article>
   );
 }
