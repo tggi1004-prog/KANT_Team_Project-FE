@@ -9,7 +9,7 @@ import {
   useTransition,
 } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Box } from "lucide-react";
+import { ChevronDown, Box, Armchair } from "lucide-react";
 import type { Shelf } from "@/lib/dimensions";
 
 const loading = () => (
@@ -25,8 +25,14 @@ const StoragePlanner = dynamic(() => import("./StoragePlanner"), {
   ssr: false,
 });
 
+const RoomPlanner = dynamic(
+  () => import("../../room/_components/RoomPlanner"),
+  { loading, ssr: false },
+);
+
 const modes = [
   { id: "storage", label: "수납 공간 채우기", Icon: Box },
+  { id: "room", label: "방 꾸미기", Icon: Armchair },
 ] as const;
 type Mode = (typeof modes)[number]["id"];
 
@@ -156,6 +162,11 @@ function PlannerTools({
       {opened.includes("storage") && (
         <Activity mode={mode === "storage" ? "visible" : "hidden"}>
           <StoragePlanner shelf={shelf} source={source} />
+        </Activity>
+      )}
+      {opened.includes("room") && (
+        <Activity mode={mode === "room" ? "visible" : "hidden"}>
+          <RoomPlanner source={source} />
         </Activity>
       )}
     </>

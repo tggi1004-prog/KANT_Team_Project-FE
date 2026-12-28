@@ -45,7 +45,9 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
   const options = productFilters(params);
   const { q, category, sort, shelf, brand, minPrice, maxPrice } = options;
   const planner =
-    params.planner === "storage" ? params.planner : undefined;
+    params.planner === "storage" || params.planner === "room"
+      ? params.planner
+      : undefined;
   const page = Number(params.page);
   let current =
     Number.isSafeInteger(page) && page >= 1 && page <= 1000000 ? page : 1;
