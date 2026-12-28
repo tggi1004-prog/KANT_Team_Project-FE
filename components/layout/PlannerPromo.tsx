@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { plannerQuery } from "@/lib/planner";
 
 function Illustration({ room }: { room: boolean }) {
   return (
@@ -71,7 +72,7 @@ export default function PlannerPromo() {
               key={mode}
               scroll={false}
               prefetch={false}
-              href={"/products?planner=" + mode}
+              href={"/products?" + plannerQuery("", mode)}
               className={
                 "group flex min-h-36 flex-col-reverse items-start justify-between gap-2 rounded-3xl p-4 transition-colors focus-visible:ring-2 sm:flex-row sm:items-center sm:px-6 " +
                 (room

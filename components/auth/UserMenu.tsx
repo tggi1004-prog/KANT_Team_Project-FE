@@ -1,3 +1,4 @@
+import LoginLink from "./LoginLink";
 import Link from "next/link";
 import { io } from "next/cache";
 import { logout } from "@/app/(users)/login/action";
@@ -36,9 +37,7 @@ export default async function UserMenu() {
     </>
   ) : (
     <>
-      <Link href="/login" className={itemStyle}>
-        로그인
-      </Link>
+      <LoginLink className={itemStyle} />
       <Link href="/signup" className={itemStyle}>
         회원가입
       </Link>

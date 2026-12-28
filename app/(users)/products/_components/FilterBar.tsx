@@ -30,7 +30,12 @@ import DimensionFilter from "./DimensionFilter";
 import { BrandFilter, PriceFilter } from "./SalesFilter";
 
 type Field = "category" | "size" | "brand" | "price";
-type Props = { applied: ProductFilters; brands: string[]; planner?: string };
+type Props = {
+  applied: ProductFilters;
+  brands: string[];
+  planner?: string;
+  auto?: string;
+};
 
 function priceLabel({ minPrice: min, maxPrice: max }: ProductFilters) {
   if (min !== undefined && max !== undefined)
@@ -44,12 +49,14 @@ function priceLabel({ minPrice: min, maxPrice: max }: ProductFilters) {
 function href(
   { q, category, sort, brand, minPrice, maxPrice, shelf }: ProductFilters,
   planner?: string,
+  auto?: string,
 ) {
   return listHref({
     q,
     category,
     sort,
     planner,
+    auto: category === "storage" ? auto : undefined,
     brand,
     minPrice,
     maxPrice,
@@ -60,7 +67,7 @@ function href(
 const clearButton =
   "grid h-full w-11 sm:w-9 shrink-0 cursor-pointer disabled:cursor-default place-items-center rounded-full hover:bg-primary/10 focus-visible:-outline-offset-2";
 const active = "border-primary/35 bg-primary/10 font-semibold text-primary";
-export default function FilterBar({ applied, brands, planner }: Props) {
+export default function FilterBar({ applied, brands, planner, auto }: Props) {
   const { q, category, shelf, brand } = applied;
   const router = useRouter();
   const [open, setOpen] = useState<Field | null>(
@@ -86,8 +93,8 @@ export default function FilterBar({ applied, brands, planner }: Props) {
   }, []);
   function update(changes: Partial<ProductFilters>) {
     setOpen(null);
-    const next = href({ ...applied, ...changes }, planner);
-    if (next !== href(applied, planner))
+    const next = href({ ...applied, ...changes }, planner, auto);
+    if (next !== href(applied, planner, auto))
       start(() => router.push(next, { scroll: false }));
   }
   function control(
@@ -185,7 +192,7 @@ export default function FilterBar({ applied, brands, planner }: Props) {
       role="group"
       aria-label="상품 필터"
       aria-busy={pending}
-      className="mb-3 flex min-w-0 items-center gap-2 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:thin]"
+      className="-my-1 flex min-w-0 items-center gap-2 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:thin] max-lg:-mx-4 max-lg:scroll-px-4 max-lg:px-4"
     >
       {control(
         "category",

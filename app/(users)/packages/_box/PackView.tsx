@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LoginLink from "@/components/auth/LoginLink";
 import { useMemo, useRef, useState, useTransition, type DragEvent } from "react";
 import { ArrowDown, ArrowLeft, Check, PackageCheck, Plus, Search } from "lucide-react";
 import { cn } from "cn";
@@ -471,9 +472,7 @@ export function PackView({
               {needLogin && (
                 <p role="alert" className="rounded-[1.25rem] bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground">
                   패키지를 공개하려면{" "}
-                  <Link href="/login" className="text-secondary underline underline-offset-2">
-                    로그인
-                  </Link>
+                  <LoginLink className="text-secondary underline underline-offset-2" />
                   이 필요해요. 담은 물건은 로그인 후 다시 담아야 해요.
                 </p>
               )}

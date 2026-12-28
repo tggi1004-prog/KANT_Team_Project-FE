@@ -21,7 +21,8 @@ export type ProductCategory =
   | "bath-cleaning"
   | "lighting"
   | "furniture"
-  | "living";
+  | "living"
+  | "fabric";
 
 /** 판매 상태. 품절은 상태가 아니라 stock = 0 */
 export type SaleStatus = "on_sale" | "hidden";
