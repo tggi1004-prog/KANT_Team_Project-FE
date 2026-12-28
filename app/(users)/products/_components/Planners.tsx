@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import LoadingPage from "@/app/loading";
 import {
   Activity,
   useEffect,
@@ -15,10 +16,8 @@ import type { Shelf } from "@/lib/dimensions";
 import { plannerQuery, undoAutoCategory, type Planner } from "@/lib/planner";
 
 const loading = () => (
-  <div
-    role="status"
-    className="min-h-96 my-4 rounded-[20px] bg-primary/5 motion-safe:animate-pulse"
-  >
+  <div className="my-4 flex min-h-96 flex-col overflow-hidden rounded-[20px]">
+    <LoadingPage />
     <span className="sr-only">배치 도구를 불러오는 중…</span>
   </div>
 );
