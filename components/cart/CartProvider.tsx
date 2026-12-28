@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { mergeCart, type CartAddition } from "@/lib/cart-merge";
 import type { CartItem } from "@/types/cart";
 import type { ProductCard } from "@/types/product";
+import { saveBudget, useBudget } from "@/components/cart/useBudget";
 
 const CART_STORAGE_KEY = "cart";
 const subscribeToHydration = () => () => {};
@@ -38,6 +39,8 @@ function readCart(): CartItem[] {
 
 // 장바구니 상태 및 기능을 관리하는 훅 (CartProvider 내부 전용)
 function useCartState() {
+  const budget = useBudget();
+  const setBudget = saveBudget;
   const [stored, setCarts] = useState(readCart);
   const isLoaded = useSyncExternalStore(
     subscribeToHydration,
@@ -162,6 +165,8 @@ function useCartState() {
     selectedTotal,
     toggleAll,
     removeSelected,
+    budget,
+    setBudget,
   };
 }
 

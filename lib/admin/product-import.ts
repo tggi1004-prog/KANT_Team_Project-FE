@@ -14,7 +14,11 @@ import {
   type ProductField,
   type ProductInput,
 } from "@/lib/admin/product-input";
-import { findRegisteredKeys, listBrandNames, sourceKey } from "@/lib/admin/products";
+import {
+  findRegisteredKeys,
+  listBrandNames,
+  sourceKey,
+} from "@/lib/admin/products";
 
 const EXAMPLE_PREFIX = "(예시)";
 
@@ -37,9 +41,13 @@ async function readRows(file: File): Promise<string[][]> {
   if (name.endsWith(".xlsx")) {
     try {
       const rows = await readSheet(buffer);
-      return rows.map((row) => row.map((cell) => (cell === null ? "" : String(cell))));
+      return rows.map((row) =>
+        row.map((cell) => (cell === null ? "" : String(cell))),
+      );
     } catch {
-      throw new ImportFileError("엑셀 파일을 읽을 수 없어요. 파일이 깨지지 않았는지 확인해 주세요.");
+      throw new ImportFileError(
+        "엑셀 파일을 읽을 수 없어요. 파일이 깨지지 않았는지 확인해 주세요.",
+      );
     }
   }
   throw new ImportFileError(FILE_NOT_SUPPORTED);
@@ -64,23 +72,29 @@ export async function inspectImportFile(
       line: index + 2, // 첫 줄은 칸 이름
       cells: positions.map((position) => (row[position] ?? "").trim()),
     }))
-    .filter(({ cells }) => cells.some(Boolean) && !cells[0].startsWith(EXAMPLE_PREFIX))
+    .filter(
+      ({ cells }) =>
+        cells.some(Boolean) && !cells[0].startsWith(EXAMPLE_PREFIX),
+    )
     .map(({ line, cells }) => ({
       line,
       cells,
       result: parseProductInput(
-        Object.fromEntries(IMPORT_COLUMNS.map(({ field }, index) => [field, cells[index]])) as Record<
-          ProductField,
-          string
-        >,
+        Object.fromEntries(
+          IMPORT_COLUMNS.map(({ field }, index) => [field, cells[index]]),
+        ) as Record<ProductField, string>,
       ),
     }));
   if (lines.length === 0) {
-    throw new ImportFileError("등록할 상품이 없어요. 양식에 상품을 채워 주세요.");
+    throw new ImportFileError(
+      "등록할 상품이 없어요. 양식에 상품을 채워 주세요.",
+    );
   }
 
   const [registered, brands] = await Promise.all([
-    findRegisteredKeys(lines.flatMap(({ result }) => (result.ok ? [result.data] : []))),
+    findRegisteredKeys(
+      lines.flatMap(({ result }) => (result.ok ? [result.data] : [])),
+    ),
     listBrandNames(),
   ]);
 
@@ -99,11 +113,23 @@ export async function inspectImportFile(
 
     const key = sourceKey(result.data);
     if (registered.has(key)) {
-      return { line, name, kind: "duplicate", detail: "이미 등록된 상품이라 건너뛰어요", cells };
+      return {
+        line,
+        name,
+        kind: "duplicate",
+        detail: "이미 등록된 상품이라 건너뛰어요",
+        cells,
+      };
     }
     const firstLine = firstLines.get(key);
     if (firstLine) {
-      return { line, name, kind: "duplicate", detail: `${firstLine}번째 줄과 같은 상품이에요`, cells };
+      return {
+        line,
+        name,
+        kind: "duplicate",
+        detail: `${firstLine}번째 줄과 같은 상품이에요`,
+        cells,
+      };
     }
     firstLines.set(key, line);
     inputs.push(result.data);
