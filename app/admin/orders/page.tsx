@@ -26,12 +26,34 @@ export default async function AdminOrdersPage({
     requestedStatus === "paid" || requestedStatus === "cancelled"
       ? requestedStatus
       : "";
+  const q = (first(params.q) ?? "").trim();
+  const requestedSize = Number(first(params.size));
+  const size =
+    requestedSize === 10 || requestedSize === 20 || requestedSize === 50
+      ? requestedSize
+      : 20;
+  const requestedFrom = first(params.from) ?? "";
+  const from =
+    /^\d{4}-\d{2}-\d{2}$/.test(requestedFrom) &&
+    !Number.isNaN(Date.parse(requestedFrom))
+      ? requestedFrom
+      : "";
+  const requestedTo = first(params.to) ?? "";
+  const to =
+    /^\d{4}-\d{2}-\d{2}$/.test(requestedTo) &&
+    !Number.isNaN(Date.parse(requestedTo))
+      ? requestedTo
+      : "";
   const requested = Number(first(params.page));
   const page =
     Number.isSafeInteger(requested) && requested >= 1 ? requested : 1;
   const { items, total, totalPages, current } = await listAdminOrders(
     page,
     status,
+    q,
+    size,
+    from,
+    to,
   );
   const numbers = await getOrderNumbers(items);
   const counts = await countAdminOrders();
@@ -42,10 +64,10 @@ export default async function AdminOrdersPage({
   return (
     <>
       <div className="flex flex-col gap-6 p-4 md:p-6">
-        <h1 className="font-title text-2xl text-foreground">주문관리</h1>
+        <h1 className="font-title text-2xl text-foreground">주문 관리</h1>
         <nav className="flex gap-2">
           <Link
-            href="/admin/orders"
+            href={`/admin/orders?q=${q}&size=${size}&from=${from}&to=${to}`}
             className={
               status === ""
                 ? "rounded-full bg-foreground text-background px-4 py-1.5 text-sm"
@@ -55,7 +77,7 @@ export default async function AdminOrdersPage({
             전체 {counts.total}
           </Link>
           <Link
-            href="/admin/orders?status=paid"
+            href={`/admin/orders?status=paid&q=${q}&size=${size}&from=${from}&to=${to}`}
             className={
               status === "paid"
                 ? "rounded-full bg-foreground text-background px-4 py-1.5 text-sm"
@@ -65,7 +87,7 @@ export default async function AdminOrdersPage({
             결제완료 {counts.paid}
           </Link>
           <Link
-            href="/admin/orders?status=cancelled"
+            href={`/admin/orders?status=cancelled&q=${q}&size=${size}&from=${from}&to=${to}`}
             className={
               status === "cancelled"
                 ? "rounded-full bg-foreground text-background px-4 py-1.5 text-sm"
@@ -75,10 +97,40 @@ export default async function AdminOrdersPage({
             취소 {counts.cancelled}
           </Link>
         </nav>
+        <form action="/admin/orders" className="flex gap-2">
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder="회원 이름으로 검색"
+            className="h-10 flex-1 rounded-lg border bg-white px-3 text-sm"
+          />
+          <input
+            type="date"
+            name="from"
+            defaultValue={from}
+            className="h-10 rounded-lg border bg-white px-3 text-sm"
+          />
+          <span className="self-center">~</span>
+          <input
+            type="date"
+            name="to"
+            defaultValue={to}
+            className="h-10 rounded-lg border bg-white px-3 text-sm"
+          />
+          <input type="hidden" name="status" value={status} />
+          <input type="hidden" name="size" value={size} />
+          <button
+            type="submit"
+            className="h-10 rounded-lg border border-border px-4"
+          >
+            검색
+          </button>
+        </form>
         <div className="rounded-xl border border-border">
           <Table>
             <TableHeader>
-              <TableRow>
+              <TableRow className="font-bold">
                 <TableHead>주문번호</TableHead>
                 <TableHead>주문일시</TableHead>
                 <TableHead>회원</TableHead>
@@ -88,7 +140,7 @@ export default async function AdminOrdersPage({
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody className="bg-white">
               {items.map((order) => (
                 <TableRow key={order.id}>
                   <TableCell>{numbers.get(order.id)?.number ?? "—"}</TableCell>
@@ -126,10 +178,42 @@ export default async function AdminOrdersPage({
           <p className="text-sm text-muted-foreground">
             총 {total}건 · 최신 주문부터
           </p>
+          <nav className="flex gap-2 text-sm">
+            <Link
+              href={`/admin/orders?status=${status}&q=${q}&size=10&from=${from}&to=${to}`}
+              className={
+                size === 10
+                  ? "font-bold text-foreground"
+                  : "text-muted-foreground"
+              }
+            >
+              10개
+            </Link>
+            <Link
+              href={`/admin/orders?status=${status}&q=${q}&size=20&from=${from}&to=${to}`}
+              className={
+                size === 20
+                  ? "font-bold text-foreground"
+                  : "text-muted-foreground"
+              }
+            >
+              20개
+            </Link>
+            <Link
+              href={`/admin/orders?status=${status}&q=${q}&size=50&from=${from}&to=${to}`}
+              className={
+                size === 50
+                  ? "font-bold text-foreground"
+                  : "text-muted-foreground"
+              }
+            >
+              50개
+            </Link>
+          </nav>
           <nav className="flex gap-2">
             {current > 1 && (
               <Link
-                href={`/admin/orders?status=${status}&page=${current - 1}`}
+                href={`/admin/orders?status=${status}&q=${q}&size=${size}&page=${current - 1}&from=${from}&to=${to}`}
                 aria-label="이전 페이지"
                 className="flex size-10 items-center justify-center rounded-full border border-border"
               >
@@ -139,7 +223,7 @@ export default async function AdminOrdersPage({
             {pageNumbers.map((number) => (
               <Link
                 key={number}
-                href={`/admin/orders?status=${status}&page=${number}`}
+                href={`/admin/orders?status=${status}&q=${q}&size=${size}&page=${number}&from=${from}&to=${to}`}
                 className={
                   number === current
                     ? "flex size-10 items-center justify-center rounded-full bg-primary text-white"
@@ -152,7 +236,7 @@ export default async function AdminOrdersPage({
 
             {current < totalPages && (
               <Link
-                href={`/admin/orders?status=${status}&page=${current + 1}`}
+                href={`/admin/orders?status=${status}&q=${q}&size=${size}&page=${current + 1}&from=${from}&to=${to}`}
                 aria-label="다음 페이지"
                 className="flex size-10 items-center justify-center rounded-full border border-border"
               >
