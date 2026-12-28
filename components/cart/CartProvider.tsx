@@ -12,27 +12,9 @@ import type { ReactNode } from "react";
 import { mergeCart, type CartAddition } from "@/lib/cart-merge";
 import type { CartItem } from "@/types/cart";
 import type { ProductCard } from "@/types/product";
-import { DEFAULT_BUDGET } from "@/lib/budget";
+import { saveBudget, useBudget } from "@/components/cart/useBudget";
 
 const CART_STORAGE_KEY = "cart";
-<<<<<<< HEAD
-const BUDGET_STORAGE_KEY = "budget";
-
-// 장바구니 상태 및 기능을 관리하는 훅 (CartProvider 내부 전용)
-function useCartState() {
-  const [carts, setCarts] = useState<CartItem[]>([]);
-  // 바텀 시트와 장바구니 게이지가 함께 쓰는 예산
-  const [budget, setBudget] = useState(DEFAULT_BUDGET);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  // 처음 한 번: 저장된 장바구니 불러오기
-  useEffect(() => {
-    const saved = localStorage.getItem(CART_STORAGE_KEY);
-    if (saved) setCarts(JSON.parse(saved));
-    const savedBudget = Number(localStorage.getItem(BUDGET_STORAGE_KEY));
-    if (savedBudget > 0) setBudget(savedBudget);
-    setIsLoaded(true);
-=======
 const subscribeToHydration = () => () => {};
 
 function readCart(): CartItem[] {
@@ -57,6 +39,8 @@ function readCart(): CartItem[] {
 
 // 장바구니 상태 및 기능을 관리하는 훅 (CartProvider 내부 전용)
 function useCartState() {
+  const budget = useBudget();
+  const setBudget = saveBudget;
   const [stored, setCarts] = useState(readCart);
   const isLoaded = useSyncExternalStore(
     subscribeToHydration,
@@ -74,43 +58,14 @@ function useCartState() {
     }
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
->>>>>>> 4a468ff14f77ab19e58cf670fbd6bce711e84688
   }, []);
 
   useEffect(() => {
-<<<<<<< HEAD
-    if (isLoaded) {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(carts));
-    }
-  }, [carts, isLoaded]);
-
-  // 예산이 바뀔 때마다 저장
-  useEffect(() => {
-    if (isLoaded) localStorage.setItem(BUDGET_STORAGE_KEY, String(budget));
-  }, [budget, isLoaded]);
-
-  // 상품을 장바구니에 추가하는 함수
-  function addToCart(product: ProductCard) {
-    setCarts((prev) => {
-      const existingItem = prev.find((cartitem) => product.id === cartitem.id);
-      if (existingItem) {
-        if (
-          existingItem.quantity >= product.stock ||
-          existingItem.quantity >= 99
-        )
-          return prev;
-        return prev.map((cartitem) =>
-          product.id === cartitem.id
-            ? { ...cartitem, quantity: cartitem.quantity + 1 }
-            : cartitem,
-        );
-=======
     if (stored !== lastSaved.current) {
       try {
         localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(stored));
       } catch {
         toast("장바구니 변경 사항을 저장하지 못했어요.");
->>>>>>> 4a468ff14f77ab19e58cf670fbd6bce711e84688
       }
       lastSaved.current = stored;
     }
