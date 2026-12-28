@@ -49,8 +49,13 @@ export async function withdrawMember(userId: string) {
 type Summary = Pick<OrderRow, "id" | "status" | "total_amount" | "paid_at">;
 
 // 기존 OrderItemRow 타입에서 주문 상품에 필요한 속성만 추출
-// 상품명, 주문 당시 단가, 주문 수량
-type Item = Pick<OrderItemRow, "product_name" | "unit_price" | "quantity">;
+// 이름과 단가는 주문 당시 값을 쓰고, 현재 공개된 상품만 이미지와 상세 링크를 제공한다.
+type Item = Pick<
+  OrderItemRow,
+  "product_id" | "product_name" | "unit_price" | "quantity"
+> & {
+  image_url: string | null;
+};
 
 // 로그인한 회원의 전체 주문 내역 조회
 export async function getMemberOrders(userId: string) {
@@ -90,13 +95,18 @@ export async function getMemberOrder(userId: string, orderId: string) {
         "discount_amount" | "recipient_name" | "phone" | "address"
       > & { items: Item[] }
   >(
+    //  DB에 할인 금액 컬럼이 없는 경우에도 주문 상세를 조회할 수 있도록
+    //  JSON으로 변환하여 할인 금액을 추출하고, 없으면 0원으로 처리
     `SELECT o.id, o.status, o.total_amount, o.paid_at,
-            o.discount_amount, o.recipient_name, o.phone, o.address,
+            COALESCE((to_jsonb(o)->>'discount_amount')::int, 0) AS discount_amount,
+            o.recipient_name,o.phone, o.address,
             COALESCE(json_agg(json_build_object(
+              'product_id', p.id, 'image_url', p.image_url,
               'product_name', i.product_name, 'unit_price', i.unit_price,
               'quantity', i.quantity
             ) ORDER BY i.id) FILTER (WHERE i.id IS NOT NULL), '[]') AS items
        FROM public.orders o LEFT JOIN public.order_items i ON i.order_id = o.id
+       LEFT JOIN public.products p ON p.id = i.product_id AND p.sale_status = 'on_sale'
       WHERE o.user_id = $1 AND o.id = $2 GROUP BY o.id`,
     [userId, orderId],
   );
@@ -124,7 +134,7 @@ export async function likedProductIds(userId: string, ids: number[]) {
     "SELECT product_id FROM public.likes WHERE user_id = $1 AND product_id = ANY($2::bigint[])",
     [userId, ids],
   );
-  return new Set(rows.map(row => row.product_id));
+  return new Set(rows.map((row) => row.product_id));
 }
 
 export async function hasProductLike(userId: string, productId: number) {
@@ -136,7 +146,11 @@ export async function hasProductLike(userId: string, productId: number) {
 }
 
 // 같은 요청이 반복되어도 회원·상품당 찜 한 건만 유지한다.
-export async function setProductLike(userId: string, productId: number, liked: boolean) {
+export async function setProductLike(
+  userId: string,
+  productId: number,
+  liked: boolean,
+) {
   if (!liked) {
     await pool.query(
       "DELETE FROM public.likes WHERE user_id = $1 AND product_id = $2",

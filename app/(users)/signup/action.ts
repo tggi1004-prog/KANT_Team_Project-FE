@@ -36,8 +36,16 @@ export async function createMember(
   const pwdConfirm = getText("pwdConfirm");
 
   // 필수 입력값 중 하나라도 비어 있으면 회원가입 중단
-  if (!nickname || !email || !pwd || !pwdConfirm) {
-    return "닉네임, 이메일, 비밀번호, 비밀번호 확인을 입력하세요.";
+
+  // 필수 입력값을 개별적으로 검사
+  if (!nickname) return "닉네임을 입력하세요.";
+  if (!email) return "이메일을 입력하세요.";
+  if (!pwd) return "비밀번호를 입력하세요.";
+  if (!pwdConfirm) return "비밀번호 확인을 입력하세요.";
+
+  // 비밀번호 일치 여부를 길이보다 먼저 검사
+  if (pwd !== pwdConfirm) {
+    return "비밀번호가 일치하지 않습니다.";
   }
 
   // 닉네임 최대 20자 제한
@@ -55,11 +63,6 @@ export async function createMember(
   // 비밀번호가 최소 길이(8자)를 충족하는지 확인
   if (Array.from(pwd).length < MIN_PASSWORD_LENGTH) {
     return `비밀번호는 ${MIN_PASSWORD_LENGTH}자 이상 입력하세요.`;
-  }
-
-  // 비밀번호와 비밀번호 확인 입력값의 일치 여부 검사
-  if (pwd !== pwdConfirm) {
-    return "비밀번호가 일치하지 않습니다.";
   }
 
   // 입력 검사를 모두 통과한 경우에만 외부 인증 서버에 가입을 요청한다.
@@ -110,12 +113,15 @@ export async function createMember(
     if (!data.session) {
       return "이메일을 확인해 회원가입 인증을 진행해 주세요.";
     }
+    const { error: logoutError } = await supabase.auth.signOut({
+      scope: "local",
+    });
+    if (logoutError) {
+      return "회원가입 후 세션 종료에 실패했습니다.";
+    }
   } catch {
     // 네트워크 연결 실패 등 예상하지 못한 예외 처리
     return "회원가입에 실패했습니다.";
   }
-
-  // 회원가입 성공 및 세션 발급 시 로그인 페이지로 이동
-  // redirect가 catch에 의해 처리되지 않도록 try-catch 외부에서 실행
   redirect("/login");
 }

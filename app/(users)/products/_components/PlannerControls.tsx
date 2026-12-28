@@ -10,6 +10,7 @@ import {
 import BhButton from "@/components/ui/common/BhButton";
 import { Maximize2, X, Pencil } from "lucide-react";
 import Link from "next/link";
+import LoginLink from "@/components/auth/LoginLink";
 import { axes, parseShelf, type Size } from "@/lib/dimensions";
 import type { ProductCard } from "@/types/product";
 import { useCart } from "@/components/cart/CartProvider";
@@ -68,12 +69,9 @@ export function useCatalog(source = all) {
   }, [url, attempt, tab, catalog]);
   const status =
     failure === "401" ? (
-      <Link
-        className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline"
-        href="/login"
-      >
+      <LoginLink className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">
         찜한 상품을 보려면 로그인
-      </Link>
+      </LoginLink>
     ) : failure ? (
       <p role="alert" className="text-sm">
         상품을 불러오지 못했어요.{" "}
