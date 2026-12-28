@@ -126,7 +126,7 @@ export default function Planners({
         hidden={!mode}
         aria-label="내 공간에 놓아보기"
         aria-busy={pending}
-        className="mb-6 scroll-mt-20 rounded-3xl bg-card px-3 pb-5 outline-none sm:px-6"
+        className="mb-3 scroll-mt-20 rounded-3xl bg-card px-3 pb-5 outline-none sm:px-6 lg:mb-4"
       >
         <div className="flex min-h-14 items-center justify-between">
           <h2 className="font-semibold text-primary">

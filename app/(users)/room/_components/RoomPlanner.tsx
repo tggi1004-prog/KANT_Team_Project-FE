@@ -441,14 +441,14 @@ export default function RoomPlanner({ source }: { source?: string }) {
                   className="size-14 shrink-0 rounded-xl bg-white object-contain"
                 />
               )}
-              <span className="min-w-0 flex-1">
+              <span className="min-w-0 flex-1 text-xs leading-[1.125rem]">
                 <span
                   title={p.name}
-                  className="block truncate text-[15px] font-semibold max-sm:line-clamp-2 max-sm:whitespace-normal"
+                  className="block truncate text-[15px] leading-[1.125rem] font-semibold max-sm:line-clamp-2 max-sm:whitespace-normal"
                 >
                   {p.name}
                 </span>
-                <span className="block text-xs text-muted-foreground">
+                <span className="block text-muted-foreground">
                   {!!p.width_cm && !!p.depth_cm && (
                     <>
                       {p.width_cm}×{p.depth_cm}
@@ -458,7 +458,7 @@ export default function RoomPlanner({ source }: { source?: string }) {
                     </>
                   )}
                 </span>
-                <span className="text-xs font-medium">
+                <span className="block font-medium">
                   {formatPrice(p.price)}
                 </span>
               </span>

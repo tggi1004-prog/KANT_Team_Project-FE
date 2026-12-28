@@ -108,7 +108,7 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
           "/products/storage-options",
         )}
       />
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-1">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-1 lg:mb-4">
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {planner ? "전체 검색 결과" : "총"}{" "}
           <strong className="text-foreground">{total}</strong>개
@@ -167,14 +167,13 @@ function Pagination({
     (_, i) => start + i,
   );
   const style =
-    (top ? "h-11 min-w-10 px-2 " : "h-11 min-w-11 px-3 ") +
-    "flex items-center justify-center rounded-full text-sm hover:bg-muted aria-[current=page]:bg-primary/10 aria-[current=page]:font-bold aria-[current=page]:text-primary";
+    "flex size-11 items-center justify-center rounded-full text-sm hover:bg-muted aria-[current=page]:bg-primary/10 aria-[current=page]:font-bold aria-[current=page]:text-primary";
 
   return (
     <nav
       aria-label={top ? "상단 페이지" : "하단 페이지"}
       className={
-        top ? "flex gap-0" : "mt-8 flex flex-wrap justify-center gap-2"
+        top ? "flex gap-0" : "mt-5 sm:mt-8 flex flex-wrap justify-center gap-2"
       }
     >
       {current > 1 && (

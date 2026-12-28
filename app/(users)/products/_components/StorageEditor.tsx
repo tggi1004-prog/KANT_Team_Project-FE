@@ -643,7 +643,7 @@ export default function StorageEditor({
                 <div key={p.id}>
                   <div
                     className={
-                      "flex min-w-0 items-center gap-2 rounded-xl p-1.5 " +
+                      "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 rounded-xl p-1.5 " +
                       (n ? "bg-primary/5" : "")
                     }
                   >
@@ -653,91 +653,86 @@ export default function StorageEditor({
                         width={52}
                         height={52}
                         src={p.image_url}
-                        className="size-12 shrink-0 rounded-xl bg-white object-contain"
+                        className="row-span-2 size-12 rounded-xl bg-white object-contain"
                       />
                     )}
-                    <div className="min-w-0 flex-1 text-xs">
-                      <span
-                        className="block truncate text-sm font-semibold"
-                        title={p.name}
-                      >
-                        {p.name}
-                      </span>
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="min-w-0">
-                          <span className="block text-muted-foreground">
-                            {dimensions(p)}
-                            {issue && (
-                              <span className="text-destructive">
-                                {" "}
-                                · {issue}
-                              </span>
-                            )}
-                          </span>
-                          <span className="font-medium">
-                            {formatPrice(p.price)}
-                          </span>
-                        </span>
-                        {!issue && gap && (
-                          <OutlineAction
-                            name={p.name}
-                            label="미리 보기"
-                            pressed={preview?.productId === p.id}
-                            onClick={() => previewBox(fit(gap, p))}
-                          />
+                    <span
+                      className="col-span-2 col-start-2 line-clamp-2 text-sm leading-[1.125rem] font-semibold sm:col-span-1 sm:self-end"
+                      title={p.name}
+                    >
+                      {p.name}
+                    </span>
+                    <div className="col-start-2 row-start-2 text-xs leading-[1.125rem] sm:self-start">
+                      <span className="block text-muted-foreground">
+                        {dimensions(p)}
+                        {issue && (
+                          <span className="text-destructive"> · {issue}</span>
                         )}
-                        {!issue && !gap && (
-                          <div
-                            className={
-                              "flex shrink-0 items-center " +
-                              (total ? "" : "gap-1")
-                            }
-                          >
-                            {total ? (
+                      </span>
+                      <span className="block font-medium">
+                        {formatPrice(p.price)}
+                      </span>
+                    </div>
+                    <div className="col-start-3 row-start-2 -my-1 sm:row-span-2 sm:row-start-1">
+                      {!issue && gap && (
+                        <OutlineAction
+                          name={p.name}
+                          label="미리 보기"
+                          pressed={preview?.productId === p.id}
+                          onClick={() => previewBox(fit(gap, p))}
+                        />
+                      )}
+                      {!issue && !gap && (
+                        <div
+                          className={
+                            "flex shrink-0 items-center " +
+                            (total ? "" : "gap-1")
+                          }
+                        >
+                          {total ? (
+                            <button
+                              className={chip}
+                              aria-expanded={opened}
+                              aria-label={p.name + " 더 보기"}
+                              title="더 보기"
+                              onClick={() =>
+                                expand(opened ? undefined : p.id)
+                              }
+                            >
+                              <ChevronDown
+                                className={opened ? "rotate-180" : ""}
+                                size={16}
+                              />
+                            </button>
+                          ) : (
+                            <OutlineAction
+                              name={p.name}
+                              label="자동 채우기"
+                              onClick={() => autoFill(p)}
+                            />
+                          )}
+                          {n > 0 && (
+                            <>
                               <button
                                 className={chip}
-                                aria-expanded={opened}
-                                aria-label={p.name + " 더 보기"}
-                                title="더 보기"
-                                onClick={() =>
-                                  expand(opened ? undefined : p.id)
-                                }
+                                aria-label={p.name + " 하나 빼기"}
+                                onClick={() => decrease(p.id)}
                               >
-                                <ChevronDown
-                                  className={opened ? "rotate-180" : ""}
-                                  size={16}
-                                />
+                                <Minus size={16} />
                               </button>
-                            ) : (
-                              <OutlineAction
-                                name={p.name}
-                                label="자동 채우기"
-                                onClick={() => autoFill(p)}
-                              />
-                            )}
-                            {n > 0 && (
-                              <>
-                                <button
-                                  className={chip}
-                                  aria-label={p.name + " 하나 빼기"}
-                                  onClick={() => decrease(p.id)}
-                                >
-                                  <Minus size={16} />
-                                </button>
-                                <span className="min-w-5 max-w-14 truncate text-center text-sm tabular-nums">
-                                  {n}
-                                </span>
-                              </>
-                            )}
-                            <AddOne
-                              name={p.name}
-                              disabled={!canAdd}
-                              title={canAdd ? undefined : "빈 공간이 부족해요"}
-                              onClick={() => add(p)}
-                            />
-                          </div>
-                        )}
-                      </div>
+                              <span className="min-w-5 max-w-14 truncate text-center text-sm tabular-nums">
+                                {n}
+                              </span>
+                            </>
+                          )}
+                          <AddOne
+                            name={p.name}
+                            disabled={!canAdd}
+                            title={canAdd ? undefined : "빈 공간이 부족해요"}
+                            onClick={() => add(p)}
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
                   {opened && !gap && (

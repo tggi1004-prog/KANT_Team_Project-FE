@@ -315,7 +315,7 @@ export function AddOne({
       aria-label={name + " 1개 놓기"}
       onClick={onClick}
     >
-      <span className="grid h-9 min-w-10 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground group-enabled:group-hover:bg-primary/85">
+      <span className="grid h-8 min-w-10 sm:h-9 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground group-enabled:group-hover:bg-primary/85">
         +1
       </span>
     </button>
@@ -340,7 +340,7 @@ export function OutlineAction({
       aria-pressed={pressed}
       onClick={onClick}
     >
-      <span className="grid h-9 place-items-center rounded-full border border-primary/50 px-3 text-sm font-semibold text-primary group-hover:bg-primary/8 group-aria-pressed:border-primary group-aria-pressed:bg-primary/10">
+      <span className="grid h-8 place-items-center rounded-full border border-primary/50 sm:h-9 px-3 text-sm font-semibold text-primary group-hover:bg-primary/8 group-aria-pressed:border-primary group-aria-pressed:bg-primary/10">
         {label}
       </span>
     </button>
