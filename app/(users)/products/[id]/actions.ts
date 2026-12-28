@@ -18,5 +18,6 @@ export async function saveProductLike(productId: number, liked: boolean) {
     return "찜을 저장하지 못했어요. 다시 시도해 주세요.";
   }
   revalidatePath(`/products/${productId}`);
+  revalidatePath("/products");
   return "";
 }

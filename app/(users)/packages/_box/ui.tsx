@@ -84,7 +84,7 @@ export function LikeButton({
       onClick={onToggle}
       aria-busy={pending}
       aria-pressed={liked}
-      aria-label={`좋아요 ${count}개${liked ? ", 내가 누름" : ""}`}
+      aria-label={`찜 ${count}개${liked ? ", 내가 찜함" : ""}`}
       className={cn(
         "shrink-0 rounded-full font-bold tabular-nums ring-1",
         compact ? "h-9 gap-1.5 px-3.5 text-xs" : "h-11 gap-2 px-5",

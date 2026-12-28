@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import BenefitSheet from "@/components/benefit/BenefitSheet";
+import PlannerPromo from "@/components/layout/PlannerPromo";
 import HeroSlider from "@/components/layout/HeroSlider";
 import SearchBox from "@/components/layout/SearchBox";
 import ProductCard from "@/components/product/ProductCard";
@@ -26,6 +27,7 @@ export default function Home() {
           <SearchBox />
         </div>
         <HeroSlider />
+        <PlannerPromo />
 
         <section className="mt-10">
           <div className="mb-4 flex items-baseline justify-between">
