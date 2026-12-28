@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
-import Header from "@/components/layout/Header";
 import { CartProvider } from "@/components/cart/CartProvider";
 
 const pretendard = localFont({

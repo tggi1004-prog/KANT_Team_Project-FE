@@ -38,7 +38,7 @@ export function saveBudget(budget: number) {
   listeners.forEach((listener) => listener());
 }
 
-/** 이 브라우저에 저장한 예산. 홈, 상품 상세, 장바구니가 같은 값을 쓴다. 0이면 예산 없음 */
+/** 이 브라우저에 저장한 장바구니 예산. 0이면 예산 없음 */
 export function useBudget() {
   return useSyncExternalStore(subscribe, readBudget, () => DEFAULT_BUDGET);
 }

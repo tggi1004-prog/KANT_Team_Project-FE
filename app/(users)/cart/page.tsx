@@ -13,8 +13,6 @@ export default function CartPage() {
     selectedTotal,
     toggleAll,
     removeSelected,
-    budget,
-    setBudget,
   } = useCart();
 
   function handleRemoveSelected() {
@@ -30,10 +28,6 @@ export default function CartPage() {
 
   const totalCount = carts.length;
   const selectedCount = carts.filter((item) => item.selected).length;
-
-  const rate = budget === 0 ? 0 : (selectedTotal / budget) * 100;
-
-  const shown = rate > 100 ? 100 : rate;
 
   return (
     <div className="flex flex-1 flex-col">
