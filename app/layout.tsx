@@ -26,9 +26,18 @@ const gmarketSans = localFont({
   adjustFontFallback: false,
 });
 
-export const metadata: Metadata = {
+const siteMetadata = {
   title: "방한칸",
   description: "내 방 한 칸, 치수부터 예산까지",
+};
+
+export const metadata: Metadata = {
+  ...siteMetadata,
+  openGraph: {
+    title: siteMetadata.title,
+    description:
+      "내 방 치수에 맞춰 가구와 생활용품을 배치해보는 자취 살림 쇼핑몰",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
